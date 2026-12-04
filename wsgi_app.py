@@ -1,5 +1,6 @@
 """
-PythonAnywhere Free Tier WSGI Entrypoint for BioVoice (MSU-IIT)
+PythonAnywhere Free Tier WSGI Entrypoint for BioVoice
+(Made by MSU-IIT students under BSEd Biology, Department of Science and Mathematics Education)
 Point your PythonAnywhere WSGI configuration file to:
     from wsgi_app import application
 """

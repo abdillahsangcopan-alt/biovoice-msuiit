@@ -1,10 +1,11 @@
-# BioVoice — MSU-IIT Interactive Photosynthesis Simulation & AI Voice Learning Platform
+# BioVoice — Interactive Photosynthesis Simulation & AI Voice Learning Platform
 
-**Thesis Title:** *BIOVOICE: EMBEDDING AN AI-ASSISTED VOICE INTERACTION TOOL IN A BIOLOGY ACTIVITY TO IMPROVE SENIOR HIGH SCHOOL STUDENTS’ CONCEPTUAL UNDERSTANDING*  
+**Thesis Title:** *BIOVOICE: EMBEDDING AN AI-ASSISTED VOICE INTERACTION TOOL IN A BIOLOGY ACTIVITY WEBSITE TO ADDRESS PHOTOSYNTHESIS MISCONCEPTIONS AMONG SENIOR HIGH SCHOOL STUDENTS*  
 **Researchers:** Abdillah G. Sangcopan & Karen M. Villa  
 **Thesis Adviser:** Prof. Vanjoreeh Madale  
-**Institution:** Mindanao State University – Iligan Institute of Technology (MSU-IIT), College of Education (Bachelor of Secondary Education, Major in Biology)  
-**Research Site:** Iligan City National High School, Iligan City, Philippines (Grade 11 Biology 1, SY 2026–2027)
+**Attribution:** Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education, College of Education  
+**Research Site:** Iligan City National High School, Iligan City, Philippines (Senior High School Learners, SY 2026–2027)
+**Study Scope (Website):** Two-group platform access supporting both Intervention Group (Simulation + BioVoice AI Voice Companion) and Comparison Group (Simulation + Teacher-Led Investigation)
 
 ---
 
@@ -23,17 +24,17 @@ Open **http://localhost:4173** in your browser.
 
 ## 2. Four-Role Login & Access Reference
 
-When opening the website, the **Welcome & 4-Role Login Screen** is displayed first with **MSU-IIT** branding:
+When opening the website, the **Welcome & 4-Role Login Screen** is displayed first with **BioVoice (Student-Made BSEd Biology Capstone)** attribution:
 
 1. **Student / Research Participant (`BV-001` to `BV-200`)**
-   - **Assigned Intervention Group Codes:** `BV-001` through `BV-054` (Parental Consent & Student Assent verified)
-   - **Assigned Comparison Group Codes:** `BV-100` through `BV-154` (Parental Consent & Student Assent verified)
-   - **Unassigned Test Codes (Rejected at Login):** `BV-056`–`BV-099`, `BV-155`–`BV-200`
+   - **Assigned Intervention Group Codes:** `BV-001` through `BV-054` (Parental Consent & Student Assent verified; Simulation + BioVoice AI active)
+   - **Assigned Comparison Group Codes:** `BV-100` through `BV-154` (Parental Consent & Student Assent verified; Simulation + Teacher-Led Support; BioVoice AI off)
+   - **Unassigned Spare Codes:** `BV-056`–`BV-099` (Intervention), `BV-155`–`BV-180` (Comparison), `BV-181`–`BV-200` (Reserve)
    - **Unverified Consent Test Code (Rejected at Login):** `BV-055`
    - **Researcher-Issued Classroom PIN:** `2026` (or each code's unique 4-digit individual PIN listed in the Researcher Dashboard, e.g., `BV-001` → `4396`, `BV-100` → `4750`). *Note: Using the last 3 digits of a participant code is strictly rejected.*
 2. **Administrator / Researcher**
-   - **Username:** `researcher_admin`
-   - **Password:** `BioVoiceMSUIIT2026!` (configurable via `.env`)
+   - **Username:** `abdillah`
+   - **Password:** `sangcopan` (configurable via `.env`)
 3. **Teacher**
    - **Username:** `biology_teacher`
    - **Password:** `ICNHSBiology2026!` (configurable via `.env`)

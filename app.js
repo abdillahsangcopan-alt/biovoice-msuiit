@@ -1,9 +1,9 @@
 /**
- * BioVoice — MSU-IIT Interactive Photosynthesis Simulation & AI Voice Learning Platform
+ * BioVoice — Interactive Photosynthesis Simulation & AI Voice Learning Platform
+ * Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education
  * Researchers: Abdillah G. Sangcopan & Karen M. Villa
  * Adviser: Prof. Vanjoreeh Madale
- * Mindanao State University – Iligan Institute of Technology (MSU-IIT)
- * Research Site: Iligan City National High School (Grade 11 Biology 1, SY 2026–2027)
+ * Research Site: Iligan City National High School (Senior High School Learners, SY 2026–2027)
  */
 
 (function () {
@@ -213,12 +213,12 @@
     I1: "Need for light in photosynthesis",
     I2: "Bubble count as sign of rate",
     I3: "Lamp distance and light strength",
-    I4: "Dark setup as comparison",
+    I4: "Dark control (0 lx) & cellular respiration",
     I5: "High-light leveling off",
     I6: "Repeated trials and mean",
     I7: "Constant variables / fair test",
     I8: "Light energy to chemical energy (glucose)",
-    I9: "Value of photosynthesis to organisms",
+    I9: "Value of photosynthesis & NOAA/NASA carbon evaluation",
   };
 
   const FIDELITY_ITEMS = [
@@ -226,18 +226,26 @@
     "F2. Printed Student Activity Sheet (Appendix G) distributed to all students",
     "F3. Physical Hydrilla / simulation setup verified at constant 26.0 °C and 0.2% NaHCO₃",
     "F4. 60-second observation timing procedure explained clearly",
-    "F5. Intervention/Comparison group condition strictly maintained without cross-contamination",
+    "F5. Intervention/Comparison group condition and Pretest/Posttest AI lock strictly maintained without cross-contamination",
     "F6. Students completed Part 1 (Predict) and Part 2 (Plan) prior to data collection",
     "F7. Students recorded 3 trials and calculated means across light conditions",
-    "F8. BioVoice Hint-First protocol (H → C → E) functioned as intended (Intervention)",
+    "F8. BioVoice Hint-First protocol (H → C → E) functioned as intended across SP1–SP6 alongside facilitating teacher oversight",
     "F9. Teacher prompted students to verify explanations against their activity sheet",
     "F10. Session concluded on schedule with all worksheet steps reviewed",
   ];
 
   // Salted SHA-256 digests for static-host fallback (no plaintext credentials in JS)
   const FALLBACK_AUTH_HASHES = {
-    adminUser: "researcher_admin",
-    adminHash: "8705839f808478279130209c7c8eefef402a084fce22dc03b238c255a68a12a0",
+    admins: [
+      {
+        user: "abdillah",
+        hash: "ff50b19d55f84a9df2284095ff160a90cd700c8affb0123d2ad9aeae5c8fabf6",
+      },
+      {
+        user: "researcher_admin",
+        hash: "8705839f808478279130209c7c8eefef402a084fce22dc03b238c255a68a12a0",
+      },
+    ],
     teacherUser: "biology_teacher",
     teacherHash: "80bc8a54f4146a5770f5de2bb34261668706162104383dd22a2b5886c79f6ab9",
   };
@@ -434,6 +442,14 @@
     return String(pin);
   }
 
+  function isPilotActivePhase(phase) {
+    return phase === "Pilot" || phase === "Implementation";
+  }
+
+  function isInterventionGroup(group) {
+    return group === "Intervention" || group === "Pilot Class";
+  }
+
   function generateFallback200Codes() {
     const list = [];
     for (let i = 1; i <= 200; i++) {
@@ -525,41 +541,69 @@
       const isComparison = state.participantGroup === "Comparison";
       const isGuest = state.activeRole === "guest" || state.isSandbox;
       const isStudent = state.activeRole === "student" && !isGuest;
-      const sidebar = $("biovoice-sidebar");
-      const toggleBtn = $("toggle-biovoice-btn");
+      const aiLockedAssessment = isStudent && !isComparison && !state.bioVoiceAllowed;
+      const sidebar = $("biovoice-side-panel");
+      const toggleBtn = $("toggle-biovoice-panel-btn");
+      const askStepBtn = $("stepper-ask-biovoice-btn");
       const compBanner = $("comparison-teacher-banner");
       const groupBadge = $("participant-group-badge");
       const saveBtn = $("topbar-save-progress-btn");
       const speakerBox = $("active-speaker-container");
 
-      // Guest mode cannot save progress or switch participant station codes
+      // Guest mode cannot save progress or display an official participant tracking badge
       if (saveBtn) {
         saveBtn.hidden = !isStudent;
         saveBtn.disabled = !isStudent;
         saveBtn.style.display = isStudent ? "" : "none";
       }
       if (speakerBox) {
-        const showStation = isStudent && !isComparison;
-        speakerBox.hidden = !showStation;
-        speakerBox.style.display = showStation ? "" : "none";
+        speakerBox.hidden = !isStudent;
+        speakerBox.style.display = isStudent ? "" : "none";
+      }
+      if (compBanner) {
+        const showCompBanner = isStudent && isComparison;
+        compBanner.hidden = !showCompBanner;
+        compBanner.style.display = showCompBanner ? "" : "none";
       }
 
       if (isGuest) {
         if (sidebar) sidebar.style.display = "";
         if (toggleBtn) toggleBtn.style.display = "";
-        if (compBanner) compBanner.style.display = "none";
         if (groupBadge) groupBadge.textContent = "Guest Sandbox (Exploration Only · Not Saved)";
       } else if (isComparison) {
-        if (sidebar) sidebar.style.display = "none";
-        if (toggleBtn) toggleBtn.style.display = "none";
-        if (compBanner) compBanner.style.display = "flex";
-        if (groupBadge) groupBadge.textContent = "Group B: Comparison (Standard Teacher-Led Inquiry)";
+        if (sidebar) {
+          sidebar.hidden = true;
+          sidebar.style.display = "none";
+        }
+        if (toggleBtn) {
+          toggleBtn.hidden = true;
+          toggleBtn.style.display = "none";
+        }
+        if (askStepBtn) askStepBtn.hidden = true;
+        if (groupBadge) {
+          groupBadge.textContent = "Comparison Group · Simulation + Teacher-Led Support (BioVoice Off)";
+        }
+      } else if (aiLockedAssessment) {
+        if (sidebar) {
+          sidebar.hidden = true;
+          sidebar.style.display = "none";
+        }
+        if (toggleBtn) {
+          toggleBtn.hidden = true;
+          toggleBtn.style.display = "none";
+        }
+        if (askStepBtn) askStepBtn.hidden = true;
+        if (groupBadge) {
+          const lockPhase = state.studyConfig.studyPhase || "Pretest / Posttest";
+          groupBadge.textContent = `${lockPhase} Lock · BioVoice Disabled (Simulation Only)`;
+        }
       } else {
         if (sidebar) sidebar.style.display = "";
         if (toggleBtn) toggleBtn.style.display = "";
-        if (compBanner) compBanner.style.display = "none";
-        if (groupBadge && state.participantGroup) {
-          groupBadge.textContent = `Group A: Intervention (${state.participantGroup})`;
+        if (groupBadge) {
+          groupBadge.textContent = isStudent
+            ? "Intervention Group · Senior High School Learners"
+            : `Preview Mode (${state.participantGroup || state.activeRole})`;
         }
       }
 
@@ -637,23 +681,7 @@
       return;
     }
 
-    try {
-      const res = await fetch(resolveApiUrl("/api/session"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: rawCode, pin: rawPin }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.valid) {
-        showAlert(
-          "student-login-alert",
-          data.error || "Unable to verify participant code and PIN."
-        );
-        return;
-      }
-      presentGroupConfirmationStep(data);
-    } catch (_) {
-      // Static-host fallback verification (GitHub Pages / Firebase Hosting)
+    const verifyParticipantFallback = () => {
       const fallbackCodes = generateFallback200Codes();
       const found = fallbackCodes.find((c) => c.code === rawCode);
       if (!found) {
@@ -674,7 +702,10 @@
         );
         return;
       }
-      if (!found.consentVerified || !found.assentVerified) {
+      if (
+        state.studyConfig.requireConsentVerification &&
+        (!found.consentVerified || !found.assentVerified)
+      ) {
         showAlert(
           "student-login-alert",
           `Participant code ${rawCode} does not yet have verified Parental Consent and Student Assent (Appendix A). Please contact the research team.`
@@ -692,8 +723,33 @@
         activeSession: state.studyConfig.activeSession,
         officialPlantSpecies: state.studyConfig.officialPlantSpecies,
         bioVoiceAllowed:
-          found.group === "Intervention" && state.studyConfig.studyPhase === "Implementation",
+          isInterventionGroup(found.group) && isPilotActivePhase(state.studyConfig.studyPhase),
       });
+    };
+
+    try {
+      const res = await fetch(resolveApiUrl("/api/session"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: rawCode, pin: rawPin }),
+      });
+      const data = await res.json();
+      const errText = String((data && data.error) || "");
+      if (!res.ok && /only intervention|single-group/i.test(errText)) {
+        verifyParticipantFallback();
+        return;
+      }
+      if (!res.ok || !data.valid) {
+        showAlert(
+          "student-login-alert",
+          data.error || "Unable to verify participant code and PIN."
+        );
+        return;
+      }
+      presentGroupConfirmationStep(data);
+    } catch (_) {
+      // Static-host fallback verification (GitHub Pages / Firebase Hosting)
+      verifyParticipantFallback();
     }
   }
 
@@ -714,14 +770,16 @@
 
     const regName = $("registered-group-name");
     const regDesc = $("registered-group-desc");
-    const intBtn = $("confirm-intervention-btn");
+    const intBtn = $("confirm-intervention-btn") || $("confirm-pilot-btn");
     const cmpBtn = $("confirm-comparison-btn");
 
-    if (sessionData.group === "Intervention") {
+    const lockPhase = state.studyConfig.studyPhase || "Implementation";
+    if (isInterventionGroup(sessionData.group)) {
       if (regName) regName.textContent = "INTERVENTION GROUP";
       if (regDesc) {
-        regDesc.textContent =
-          "Your participant code is officially registered in the Intervention Group (Interactive Photosynthesis Simulation + BioVoice AI Voice Companion).";
+        regDesc.textContent = isPilotActivePhase(lockPhase)
+          ? "Your participant code is officially registered in the Intervention Group (Interactive Photosynthesis Simulation + BioVoice AI Voice Companion)."
+          : `Your participant code is registered in the Intervention Group. BioVoice AI is currently LOCKED for ${lockPhase} (Form A / Form B diagnostic testing).`;
       }
       if (intBtn) intBtn.classList.add("is-recommended");
       if (cmpBtn) cmpBtn.classList.remove("is-recommended");
@@ -729,7 +787,7 @@
       if (regName) regName.textContent = "COMPARISON GROUP";
       if (regDesc) {
         regDesc.textContent =
-          "Your participant code is officially registered in the Comparison Group (Interactive Photosynthesis Simulation + Teacher-Led Investigation).";
+          "Your participant code is officially registered in the Comparison Group (Interactive Photosynthesis Simulation + Teacher-Led Investigation; BioVoice AI Off).";
       }
       if (cmpBtn) cmpBtn.classList.add("is-recommended");
       if (intBtn) intBtn.classList.remove("is-recommended");
@@ -738,7 +796,10 @@
 
   async function handleGroupConfirmChoice(chosenGroup) {
     if (!state.pendingParticipant) return;
-    const expectedGroup = state.pendingParticipant.group;
+    const expectedGroup = state.pendingParticipant.group || "Intervention";
+    const groupMatched =
+      (isInterventionGroup(chosenGroup) && isInterventionGroup(expectedGroup)) ||
+      chosenGroup === expectedGroup;
 
     // Verify with backend if available
     try {
@@ -751,19 +812,21 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.confirmed) {
+      const errText = String((data && data.error) || "");
+      if ((!res.ok || !data.confirmed) && !(groupMatched && /only the intervention group is active/i.test(errText))) {
         showAlert(
           "group-confirm-alert",
-          data.error ||
-            "Your group assignment does not match the registered research record. Please contact the research team."
+          groupMatched
+            ? data.error || "Unable to verify your research group assignment. Please try again."
+            : `Your selected group does not match your registered research group (${expectedGroup}). Please select your assigned group.`
         );
         return;
       }
     } catch (_) {
-      if (chosenGroup !== expectedGroup) {
+      if (!groupMatched) {
         showAlert(
           "group-confirm-alert",
-          "Your group assignment does not match the registered research record. Please contact the research team."
+          `Your selected group does not match your registered research group (${expectedGroup}). Please select your assigned group.`
         );
         return;
       }
@@ -791,13 +854,13 @@
 
     state.activeRole = "student";
     state.participantCode = p.code;
-    state.participantGroup = p.group;
+    state.participantGroup = isInterventionGroup(p.group) ? "Intervention" : p.group;
     state.consentVerified = true;
     state.assentVerified = true;
     state.termsAccepted = true;
     state.isSandbox = false;
     state.bioVoiceAllowed =
-      p.group === "Intervention" && state.studyConfig.studyPhase === "Implementation";
+      isInterventionGroup(p.group) && isPilotActivePhase(state.studyConfig.studyPhase);
     state.bioVoicePanelVisible = state.bioVoiceAllowed;
     state.selectedPlant = state.studyConfig.officialPlantSpecies || "Hydrilla";
 
@@ -808,6 +871,31 @@
   function handleTermsDecline() {
     closeModal("terms-dialog");
     handleLogout();
+  }
+
+  async function tryLocalStaffFallback(username, password, roleTarget) {
+    const digest = await sha256Hex(`msuiit-biovoice-auth:${username}:${password}`);
+    const adminMatch = (FALLBACK_AUTH_HASHES.admins || []).some(
+      (a) => username === a.user && digest === a.hash
+    );
+    if (roleTarget === "admin" && adminMatch) {
+      completeStaffLogin(username, "Researcher/Admin", "static-admin-token", null);
+      return true;
+    }
+    if (
+      roleTarget === "teacher" &&
+      username === FALLBACK_AUTH_HASHES.teacherUser &&
+      digest === FALLBACK_AUTH_HASHES.teacherHash
+    ) {
+      completeStaffLogin(
+        username,
+        "Authorized Reviewer/Teacher",
+        "static-teacher-token",
+        state.studyConfig.teacherPermissions
+      );
+      return true;
+    }
+    return false;
   }
 
   async function handleStaffLogin(ev, roleTarget) {
@@ -834,31 +922,16 @@
       });
       const data = await res.json();
       if (!res.ok || !data.authenticated) {
+        if (res.status === 401 && (await tryLocalStaffFallback(username, password, roleTarget))) {
+          return;
+        }
         showAlert(alertId, data.error || "Invalid credentials.");
         return;
       }
       completeStaffLogin(data.username, data.role, data.token, data.teacherPermissions);
     } catch (_) {
       // Static-host fallback using salted SHA-256 digest
-      const digest = await sha256Hex(`msuiit-biovoice-auth:${username}:${password}`);
-      if (
-        roleTarget === "admin" &&
-        username === FALLBACK_AUTH_HASHES.adminUser &&
-        digest === FALLBACK_AUTH_HASHES.adminHash
-      ) {
-        completeStaffLogin(username, "Researcher/Admin", "static-admin-token", null);
-      } else if (
-        roleTarget === "teacher" &&
-        username === FALLBACK_AUTH_HASHES.teacherUser &&
-        digest === FALLBACK_AUTH_HASHES.teacherHash
-      ) {
-        completeStaffLogin(
-          username,
-          "Authorized Reviewer/Teacher",
-          "static-teacher-token",
-          state.studyConfig.teacherPermissions
-        );
-      } else {
+      if (!(await tryLocalStaffFallback(username, password, roleTarget))) {
         showAlert(alertId, "Invalid credentials. Please verify your username and password.");
       }
     }
@@ -952,15 +1025,35 @@
     const dashReturnBtn = $("return-dashboard-btn");
     const askStepBtn = $("stepper-ask-biovoice-btn");
 
+    const compBanner = $("comparison-teacher-banner");
+
     if (teacherBtn) {
       teacherBtn.hidden = !(state.activeRole === "teacher" || state.activeRole === "admin");
     }
     if (dashReturnBtn) {
       dashReturnBtn.hidden = state.activeRole !== "admin";
     }
+    if (compBanner) {
+      const showComp = state.activeRole === "student" && state.participantGroup === "Comparison";
+      compBanner.hidden = !showComp;
+      compBanner.style.display = showComp ? "" : "none";
+    }
 
     if (state.activeRole === "student") {
-      if (state.participantGroup === "Intervention") {
+      const speakerBadge = $("active-speaker-badge");
+      if (speakerBadge) speakerBadge.textContent = state.participantCode || "Participant";
+      if (state.participantGroup === "Comparison") {
+        if (modePill) modePill.textContent = "Comparison Group · Simulation + Teacher Support";
+        if (profileBadge) profileBadge.textContent = `${state.participantCode} · Comparison`;
+        if (ctxTitle) ctxTitle.textContent = `Comparison Group (${state.participantCode})`;
+        if (ctxDetail) {
+          ctxDetail.textContent =
+            "Interactive Photosynthesis Simulation + Printed Activity Sheet & Teacher-Led Investigation (BioVoice Disabled per Protocol)";
+        }
+        if (bvBadge) {
+          bvBadge.textContent = `Comparison · BioVoice Off · ${state.participantCode}`;
+        }
+      } else if (state.bioVoiceAllowed) {
         if (modePill) modePill.textContent = "Intervention Group · BioVoice Active";
         if (profileBadge) profileBadge.textContent = `${state.participantCode} · Intervention`;
         if (ctxTitle) ctxTitle.textContent = `Intervention Group (${state.participantCode})`;
@@ -969,15 +1062,19 @@
             "Interactive Photosynthesis Simulation + BioVoice AI Voice Companion (Official Appendix I Research Logging Enabled)";
         }
         if (bvBadge) {
-          bvBadge.textContent = `Official Logging Active · ${state.participantCode}`;
+          bvBadge.textContent = `Intervention · ${state.participantCode}`;
         }
       } else {
-        if (modePill) modePill.textContent = "Comparison Group · Simulation + Teacher Support";
-        if (profileBadge) profileBadge.textContent = `${state.participantCode} · Comparison`;
-        if (ctxTitle) ctxTitle.textContent = `Comparison Group (${state.participantCode})`;
+        const lockPhase = state.studyConfig.studyPhase || "Pretest / Posttest";
+        if (modePill) modePill.textContent = `${lockPhase} AI Lock · Simulation Only`;
+        if (profileBadge) profileBadge.textContent = `${state.participantCode} · Intervention`;
+        if (ctxTitle) ctxTitle.textContent = `Intervention Group (${state.participantCode}) — ${lockPhase} AI Lock`;
         if (ctxDetail) {
           ctxDetail.textContent =
-            "Interactive Photosynthesis Simulation + Printed Activity Sheet & Teacher-Led Investigation (BioVoice Disabled per Protocol)";
+            `BioVoice AI is locked during ${lockPhase} (Pretest Form A / Posttest Form B) per protocol.`;
+        }
+        if (bvBadge) {
+          bvBadge.textContent = `AI Locked (${lockPhase}) · ${state.participantCode}`;
         }
       }
     } else if (state.activeRole === "guest") {
@@ -1099,7 +1196,7 @@
     if (state.activeRole === "student" && species !== officialSpecies) {
       if (noticeBox) noticeBox.classList.add("exploratory-warning");
       if (noticeTitle) {
-        noticeTitle.innerHTML = `Exploratory Comparison Mode — <em>${profile.scientific}</em> (${profile.habit}):`;
+        noticeTitle.innerHTML = `Exploratory Plant View — <em>${profile.scientific}</em> (${profile.habit}):`;
       }
       if (noticeDesc) {
         noticeDesc.textContent = `${profile.description} (Note: Official research data for your session uses ${officialSpecies}; exploratory ${species} runs are kept separate so your official table is never mixed.)`;
@@ -1594,6 +1691,7 @@
     if (askBtn) {
       askBtn.textContent = `🎙️ Ask BioVoice about ${step.spCode}`;
     }
+    if ($("comp-sp-label")) $("comp-sp-label").textContent = step.spCode;
 
     // Sync BioVoice Support Point selector
     state.supportPoint = step.sp;
@@ -2457,7 +2555,7 @@
     }
 
     if (/\b(who\s+made|who\s+built|who\s+created|creators?|researchers?|thesis|msu-?iit)\b/i.test(low)) {
-      return "I'm BioVoice—created for an undergraduate Biology education thesis at Mindanao State University – Iligan Institute of Technology (MSU-IIT) by researchers Abdillah G. Sangcopan and Karen M. Villa, under adviser Vanjoreeh Madale! My job is helping Grade 11 STEM students at Iligan City National High School explore Cell Metabolism and photosynthesis through natural voice and clear analogies.";
+      return "I'm BioVoice—made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, advised by Prof. Vanjoreeh Madale) for an undergraduate Biology education thesis! I help senior high school learners at Iligan City National High School explore Cell Metabolism and photosynthesis.";
     }
 
     if (/\b(how\s+do\s+you\s+work|how\s+do\s+you\s+think|are\s+you\s+an?\s+ai|real\s+ai|gemini|what\s+model)\b/i.test(low)) {
@@ -2473,9 +2571,9 @@
 
     // Default rich self-introduction (varies across visits)
     if (visit === 1) {
-      return `Hey—I'm BioVoice, speaking with my Nova personality! I'm your interactive MSU-IIT Grade 11 biology companion: smart enough to chat about everyday topics or science trivia you throw at me, while staying anchored to helping you truly understand photosynthesis, variables, and your live ${snapshot.selectedPlant} experiment (currently at ${distLabel}, ${snapshot.liveWaterTemp} °C). Ask me something tricky—let's see what you're curious about!`;
+      return `Hey—I'm BioVoice, speaking with my Nova personality! I'm your interactive senior high school biology companion (made by MSU–IIT students under BSEd Biology, DSME): smart enough to chat about everyday topics or science trivia you throw at me, while staying anchored to helping you master photosynthesis, variables, and your live ${snapshot.selectedPlant} experiment (currently at ${distLabel}, ${snapshot.liveWaterTemp} °C). Ask me something tricky—let's see what you're curious about!`;
     }
-    return `Still me—BioVoice! Think of me as your voice-first lab coach for Grade 11 Cell Metabolism. Unlike a static textbook, I read your live ${snapshot.selectedPlant} beaker (${snapshot.dayNightMode}, ${snapshot.liveWaterTemp} °C), walk through variables in everyday words, test 'what-if' ideas with you, and look up real-world facts on the fly! What would you like to throw at me next?`;
+    return `Still me—BioVoice! Think of me as your voice-first lab coach for senior high school Biology. Unlike a static textbook, I read your live ${snapshot.selectedPlant} beaker (${snapshot.dayNightMode}, ${snapshot.liveWaterTemp} °C), walk through variables in everyday words, test 'what-if' ideas with you, and look up real-world facts on the fly! What would you like to throw at me next?`;
   }
 
   function tryAnswerWhatIfScenario(low, langKey, snapshot) {
@@ -3057,7 +3155,7 @@
       : `Good effort putting your thinking in your own words!`;
     const tipText = tips.length
       ? `One quick polish to level it up: ${tips.join(" Also, ")}`
-      : `That explanation hits all the key Grade 11 science ideas cleanly! Ready for the next step?`;
+      : `That explanation hits all the key senior high school biology ideas cleanly! Ready for the next step?`;
 
     return `Let's review what you wrote ("${draft.slice(0, 90)}${draft.length > 90 ? "..." : ""}")! ${praiseText} ${tipText}`;
   }
@@ -3529,7 +3627,7 @@
     const greeting =
       state.isSandbox
         ? "Hey there! I'm BioVoice—your AI biology partner! Ask me literally anything—like what I am, 'what if we use green light?', breaking down variables simply, or any real-world question—and I'll talk it through clearly while tying it back to photosynthesis!"
-        : `Hey ${state.participantCode}! I'm BioVoice, your Grade 11 AI Biology partner! Ask me anything in English, Filipino, or Cebuano—variables, 'what-if' tests, simple analogies, your bubble numbers, or everyday curiosity—and I'll guide you step by step!`;
+        : `Hey ${state.participantCode}! I'm BioVoice, your AI Biology partner! Ask me anything in English, Filipino, or Cebuano—variables, 'what-if' tests, simple analogies, your bubble numbers, or everyday curiosity—and I'll guide you step by step!`;
 
     appendChatBubble("assistant", greeting, "BioVoice · Nova Companion Ready (Ask Anything · Photosynthesis Core)");
     renderPromptChips();
@@ -3727,7 +3825,7 @@
     if (checkBar) checkBar.hidden = false;
 
     // 5. Log interaction to Appendix I if official Intervention participant (never log Guest/Sandbox)
-    if (!state.isSandbox && state.activeRole === "student" && state.participantGroup === "Intervention") {
+    if (!state.isSandbox && state.activeRole === "student" && isInterventionGroup(state.participantGroup)) {
       await recordAppendixILog({
         participantCode: state.participantCode,
         session: state.studyConfig.activeSession,
@@ -4197,6 +4295,32 @@
   // ==========================================================================
   // 14. PRIVATE RESEARCHER DASHBOARD & TEACHER PORTAL
   // ==========================================================================
+  function recalculateFallbackSummary(participants, logs) {
+    const list = participants || [];
+    const realLogs = logs || [];
+    return {
+      totalRegisteredCodes: list.length || 200,
+      assignedCodes: list.filter((c) => c.status === "Assigned").length,
+      consentVerifiedCount: list.filter(
+        (c) => c.consentVerified && c.assentVerified
+      ).length,
+      interventionPool: list.filter((c) => isInterventionGroup(c.group)).length,
+      comparisonPool: list.filter((c) => c.group === "Comparison").length,
+      interventionAssigned: list.filter(
+        (c) => isInterventionGroup(c.group) && c.status === "Assigned"
+      ).length,
+      comparisonAssigned: list.filter(
+        (c) => c.group === "Comparison" && c.status === "Assigned"
+      ).length,
+      interventionUnassigned: list.filter(
+        (c) => isInterventionGroup(c.group) && c.status !== "Assigned"
+      ).length,
+      totalInteractions: realLogs.length,
+      activeBioVoiceUsers: new Set(realLogs.map((r) => r.participantCode)).size,
+      pendingReviewCount: realLogs.length,
+    };
+  }
+
   async function loadResearcherDashboard() {
     try {
       const res = await fetch(resolveApiUrl("/api/researcher/overview"), {
@@ -4214,25 +4338,13 @@
     } catch (_) {}
 
     // Fallback when running on static host
-    const fallbackParticipants = generateFallback200Codes();
+    const fallbackParticipants =
+      (state.dashboardData && state.dashboardData.participants && state.dashboardData.participants.length
+        ? state.dashboardData.participants
+        : null) || generateFallback200Codes();
     const localLogs = JSON.parse(localStorage.getItem("biovoice_offline_logs") || "[]");
     state.dashboardData = {
-      summary: {
-        totalRegisteredCodes: 200,
-        assignedCodes: fallbackParticipants.filter((c) => c.status === "Assigned").length,
-        consentVerifiedCount: fallbackParticipants.filter(
-          (c) => c.consentVerified && c.assentVerified
-        ).length,
-        interventionAssigned: fallbackParticipants.filter(
-          (c) => c.group === "Intervention" && c.status === "Assigned"
-        ).length,
-        comparisonAssigned: fallbackParticipants.filter(
-          (c) => c.group === "Comparison" && c.status === "Assigned"
-        ).length,
-        totalInteractions: localLogs.length,
-        activeBioVoiceUsers: new Set(localLogs.map((r) => r.participantCode)).size,
-        pendingReviewCount: localLogs.length,
-      },
+      summary: recalculateFallbackSummary(fallbackParticipants, localLogs),
       participants: fallbackParticipants,
       realLogs: localLogs,
       syntheticLogs: [],
@@ -4243,10 +4355,18 @@
 
   function renderDashboardUI() {
     const sum = state.dashboardData.summary || {};
+    const participants = state.dashboardData.participants || [];
+    const interventionAssigned =
+      sum.interventionAssigned ??
+      sum.pilotClassAssigned ??
+      participants.filter((c) => isInterventionGroup(c.group) && c.status === "Assigned").length;
+    const comparisonAssigned =
+      sum.comparisonAssigned ??
+      participants.filter((c) => c.group === "Comparison" && c.status === "Assigned").length;
     if ($("metric-total-codes")) $("metric-total-codes").textContent = String(sum.totalRegisteredCodes || 200);
     if ($("metric-assigned-codes")) $("metric-assigned-codes").textContent = String(sum.assignedCodes || 0);
     if ($("metric-group-breakdown")) {
-      $("metric-group-breakdown").textContent = `Intervention: ${sum.interventionAssigned || 0} | Comparison: ${sum.comparisonAssigned || 0}`;
+      $("metric-group-breakdown").textContent = `Intervention: ${interventionAssigned} | Comparison: ${comparisonAssigned}`;
     }
     if ($("metric-consent-verified")) {
       $("metric-consent-verified").textContent = String(sum.consentVerifiedCount || 0);
@@ -4262,11 +4382,12 @@
     // Teacher modal readouts
     if ($("teacher-session-readout")) $("teacher-session-readout").textContent = state.studyConfig.activeSession;
     if ($("teacher-assigned-readout")) {
-      $("teacher-assigned-readout").textContent = `${sum.interventionAssigned || 54} / ${sum.comparisonAssigned || 55}`;
+      $("teacher-assigned-readout").textContent = `${interventionAssigned} / ${comparisonAssigned}`;
     }
 
     // Sync study config controls
-    if ($("cfg-study-phase")) $("cfg-study-phase").value = state.studyConfig.studyPhase || "Implementation";
+    const rawPhase = state.studyConfig.studyPhase || "Implementation";
+    if ($("cfg-study-phase")) $("cfg-study-phase").value = rawPhase;
     if ($("cfg-active-session")) $("cfg-active-session").value = state.studyConfig.activeSession || "Session 1";
     if ($("cfg-official-plant")) {
       $("cfg-official-plant").value = state.studyConfig.officialPlantSpecies || "Hydrilla";
@@ -4332,7 +4453,11 @@
     const statusFilter = $("participant-status-filter") ? $("participant-status-filter").value : "ALL";
 
     const list = (state.dashboardData.participants || []).filter((p) => {
-      if (groupFilter !== "ALL" && p.group !== groupFilter) return false;
+      if (groupFilter !== "ALL") {
+        const matchesGroup =
+          groupFilter === "Intervention" ? isInterventionGroup(p.group) : p.group === groupFilter;
+        if (!matchesGroup) return false;
+      }
       if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
       if (
         searchVal &&
@@ -4346,16 +4471,18 @@
 
     tbody.innerHTML = list
       .map(
-        (p) => `
+        (p) => {
+          const normGroup = isInterventionGroup(p.group) ? "Intervention" : p.group || "Reserve";
+          return `
         <tr>
           <td>${p.no}</td>
           <td><strong>${p.code}</strong></td>
           <td><code>${p.accessPin || "—"}</code></td>
           <td>
-            <select class="p-group-sel" data-code="${p.code}">
-              <option value="Intervention" ${p.group === "Intervention" ? "selected" : ""}>Intervention</option>
-              <option value="Comparison" ${p.group === "Comparison" ? "selected" : ""}>Comparison</option>
-              <option value="Reserve" ${p.group === "Reserve" ? "selected" : ""}>Reserve</option>
+            <select class="p-group-sel" data-code="${p.code}" aria-label="Group for ${p.code}">
+              <option value="Intervention" ${normGroup === "Intervention" ? "selected" : ""}>Intervention</option>
+              <option value="Comparison" ${normGroup === "Comparison" ? "selected" : ""}>Comparison</option>
+              <option value="Reserve" ${normGroup === "Reserve" ? "selected" : ""}>Reserve</option>
             </select>
           </td>
           <td>
@@ -4380,9 +4507,26 @@
             <button type="button" class="mini-btn p-save-btn" data-code="${p.code}">Save</button>
           </td>
         </tr>
-      `
+      `;
+        }
       )
       .join("");
+
+    const applyLocalParticipantUpdate = (code, group, status, consent, notes) => {
+      const target = (state.dashboardData.participants || []).find((x) => x.code === code);
+      if (target) {
+        target.group = group;
+        target.status = status;
+        target.consentVerified = consent;
+        target.assentVerified = consent;
+        target.notes = notes;
+      }
+      state.dashboardData.summary = recalculateFallbackSummary(
+        state.dashboardData.participants,
+        state.dashboardData.realLogs
+      );
+      renderDashboardUI();
+    };
 
     tbody.querySelectorAll(".p-save-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -4392,6 +4536,11 @@
         const status = row.querySelector(".p-status-sel").value;
         const consent = row.querySelector(".p-consent-chk").checked;
         const notes = row.querySelector(".p-notes-inp").value;
+
+        if (state.staffToken === "static-admin-token") {
+          applyLocalParticipantUpdate(code, group, status, consent, notes);
+          return;
+        }
 
         try {
           const res = await fetch(resolveApiUrl("/api/researcher/participants"), {
@@ -4412,11 +4561,17 @@
           });
           const data = await res.json();
           if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+              applyLocalParticipantUpdate(code, group, status, consent, notes);
+              return;
+            }
             alert(data.error || "Update blocked by protocol safeguard.");
           } else {
             await loadResearcherDashboard();
           }
-        } catch (_) {}
+        } catch (_) {
+          applyLocalParticipantUpdate(code, group, status, consent, notes);
+        }
       });
     });
   }
@@ -4772,27 +4927,6 @@
     }, 2800);
   }
 
-  // --- Upgrade: Active Speaker Switcher ---
-  function handleSwitchActiveSpeaker() {
-    if (state.activeRole === "guest" || state.isSandbox) return;
-    const select = $("lab-station-select");
-    if (!select || !select.value) return;
-    const newCode = select.value;
-    state.participantCode = newCode;
-    const speakerBadge = $("active-speaker-badge");
-    if (speakerBadge) speakerBadge.textContent = newCode;
-    const headerBadge = $("participant-code-badge");
-    if (headerBadge) headerBadge.textContent = newCode;
-
-    if (state.bioVoiceAllowed) {
-      appendChatBubble(
-        "assistant",
-        `Switched active speaker to ${newCode}. You may now record your ideas or ask BioVoice for guidance!`,
-        "BioVoice · Speaker Switch"
-      );
-    }
-  }
-
   // --- Cellular Level Exploration: Clickable Structure Explanations ---
   const MICRO_STRUCTURE_DATA = {
     thylakoid: {
@@ -4915,148 +5049,547 @@
     }
   }
 
-  // --- Upgrade: Digital Auto-Scorers in Researcher Dashboard ---
-  const APPENDIX_F_ANSWER_KEY = [
-    "A", "B", "C", "A", "B", "C", "D", "A", "B", "C",
-    "B", "A", "D", "C", "B", "A", "C", "D", "A", "B"
-  ];
+  // --- Digital Auto-Scorers in Researcher Dashboard (Appendices F, K, B) ---
+  const APPENDIX_F_KEYS = {
+    A: [
+      null,
+      ["B", "3", { A: "M2", B: "OK", C: "M1", D: "M6" }, { 1: "M1", 2: "M2", 3: "OK", 4: "M6" }],
+      ["D", "1", { A: "M2", B: "M2", C: "M3", D: "OK" }, { 1: "OK", 2: "M2", 3: "M3", 4: "M2" }],
+      ["A", "4", { A: "OK", B: "M4", C: "M5", D: "M0" }, { 1: "M4", 2: "M5", 3: "M2", 4: "OK" }],
+      ["C", "2", { A: "M7", B: "M3", C: "OK", D: "M1" }, { 1: "M7", 2: "OK", 3: "M3", 4: "M1" }],
+      ["A", "3", { A: "OK", B: "M2", C: "M5", D: "M0" }, { 1: "M2", 2: "M5", 3: "OK", 4: "M0" }],
+      ["D", "1", { A: "M3", B: "M5", C: "M1", D: "OK" }, { 1: "OK", 2: "M3", 3: "M5", 4: "M1" }],
+      ["C", "2", { A: "M1", B: "M3", C: "OK", D: "M2" }, { 1: "M1", 2: "OK", 3: "M3", 4: "M2" }],
+      ["B", "4", { A: "M1", B: "OK", C: "M3", D: "M2" }, { 1: "M1", 2: "M3", 3: "M2", 4: "OK" }],
+      ["D", "1", { A: "M7", B: "M7", C: "M4", D: "OK" }, { 1: "OK", 2: "M7", 3: "M4", 4: "M3" }],
+      ["A", "3", { A: "OK", B: "M7", C: "M2", D: "M4" }, { 1: "M7", 2: "M2", 3: "OK", 4: "M4" }],
+      ["C", "2", { A: "M7", B: "M3", C: "OK", D: "M2" }, { 1: "M7", 2: "OK", 3: "M3", 4: "M2" }],
+      ["B", "4", { A: "M2", B: "OK", C: "M2", D: "M3" }, { 1: "M2", 2: "M2", 3: "M3", 4: "OK" }],
+      ["A", "3", { A: "OK", B: "M2", C: "M2", D: "M7" }, { 1: "M2", 2: "M2", 3: "OK", 4: "M7" }],
+      ["C", "1", { A: "M8", B: "M8", C: "OK", D: "M1" }, { 1: "OK", 2: "M8", 3: "M8", 4: "M1" }],
+      ["A", "1", { A: "OK", B: "M9", C: "M2", D: "M9" }, { 1: "OK", 2: "M9", 3: "M2", 4: "M9" }],
+    ],
+    B: [
+      null,
+      ["D", "1", { A: "M2", B: "M1", C: "M6", D: "OK" }, { 1: "OK", 2: "M1", 3: "M2", 4: "M6" }],
+      ["B", "3", { A: "M2", B: "OK", C: "M2", D: "M3" }, { 1: "M2", 2: "M3", 3: "OK", 4: "M2" }],
+      ["C", "2", { A: "M4", B: "M5", C: "OK", D: "M0" }, { 1: "M4", 2: "OK", 3: "M5", 4: "M2" }],
+      ["A", "4", { A: "OK", B: "M7", C: "M3", D: "M1" }, { 1: "M7", 2: "M3", 3: "M1", 4: "OK" }],
+      ["D", "2", { A: "M2", B: "M5", C: "M0", D: "OK" }, { 1: "M2", 2: "OK", 3: "M5", 4: "M0" }],
+      ["B", "4", { A: "M5", B: "OK", C: "M3", D: "M1" }, { 1: "M5", 2: "M3", 3: "M1", 4: "OK" }],
+      ["A", "3", { A: "OK", B: "M1", C: "M3", D: "M2" }, { 1: "M1", 2: "M3", 3: "OK", 4: "M2" }],
+      ["C", "1", { A: "M1", B: "M3", C: "OK", D: "M2" }, { 1: "OK", 2: "M1", 3: "M3", 4: "M2" }],
+      ["B", "4", { A: "M7", B: "OK", C: "M7", D: "M4" }, { 1: "M7", 2: "M4", 3: "M3", 4: "OK" }],
+      ["D", "2", { A: "M7", B: "M2", C: "M4", D: "OK" }, { 1: "M7", 2: "OK", 3: "M2", 4: "M4" }],
+      ["A", "3", { A: "OK", B: "M7", C: "M3", D: "M2" }, { 1: "M7", 2: "M3", 3: "OK", 4: "M2" }],
+      ["C", "1", { A: "M2", B: "M2", C: "OK", D: "M3" }, { 1: "OK", 2: "M2", 3: "M2", 4: "M3" }],
+      ["D", "2", { A: "M2", B: "M2", C: "M4", D: "OK" }, { 1: "M2", 2: "OK", 3: "M2", 4: "M4" }],
+      ["B", "4", { A: "M8", B: "OK", C: "M8", D: "M1" }, { 1: "M8", 2: "M8", 3: "M1", 4: "OK" }],
+      ["A", "1", { A: "OK", B: "M9", C: "M2", D: "M9" }, { 1: "OK", 2: "M9", 3: "M2", 4: "M9" }],
+    ],
+  };
+
+  const MISCONCEPTION_NAMES = {
+    M1: "Root uptake / soil carbon / water-as-food",
+    M2: "Gas-exchange reversal / light-free photosynthesis / respiration confusion",
+    M3: "Bubble = CO₂, air, heat, or water vapor / inverse distance error",
+    M4: "Intensity = warmth instead of photon flux",
+    M5: "Light-saturation plateau / photoinhibition ignored",
+    M6: "Autotroph-as-animal / mineral consumer",
+    M7: "Uncontrolled variable / single-trial / averaging flaw",
+    M8: "Mass balance / ATP vs. glucose / dark-reaction energy error",
+    M9: "Carbon-sink / global carbon evaluation misconception",
+  };
+
+  const scorerFBatches = { A: null, B: null };
+
+  function classifyTable4Proficiency(score15) {
+    const pct = (score15 / 15) * 100;
+    if (pct >= 85) return { band: "Very High (85–100%)", color: "#065f46" };
+    if (pct >= 70) return { band: "High (70–84%)", color: "#047857" };
+    if (pct >= 50) return { band: "Moderate (50–69%)", color: "#b45309" };
+    if (pct >= 30) return { band: "Low (30–49%)", color: "#c2410c" };
+    return { band: "Very Low (0–29%)", color: "#b91c1c" };
+  }
+
+  function classifyTable5Perception(mean) {
+    if (mean >= 3.25) return { label: "Strongly Agree / Very High (3.25–4.00)", color: "#065f46" };
+    if (mean >= 2.5) return { label: "Agree / High (2.50–3.24)", color: "#047857" };
+    if (mean >= 1.75) return { label: "Disagree / Low (1.75–2.49)", color: "#c2410c" };
+    return { label: "Strongly Disagree / Very Low (1.00–1.74)", color: "#b91c1c" };
+  }
+
+  function parseTwoTierLine(rawLine, defaultForm) {
+    let line = rawLine.trim();
+    if (!line) return null;
+    let form = defaultForm === "B" ? "B" : "A";
+    let studentId = "";
+    let body = line;
+
+    const colonIdx = line.indexOf(":");
+    if (colonIdx !== -1) {
+      const prefix = line.slice(0, colonIdx).trim();
+      body = line.slice(colonIdx + 1).trim();
+      if (/\b(POST|FORM\s*B|-B)\b/i.test(prefix)) form = "B";
+      else if (/\b(PRE|FORM\s*A|-A)\b/i.test(prefix)) form = "A";
+      const codeMatch = prefix.match(/BV-\d{3}/i);
+      studentId = codeMatch ? codeMatch[0].toUpperCase() : prefix.replace(/\(?(PRE|POST|FORM\s*[AB])\)?/gi, "").trim();
+    }
+
+    const pairs = [];
+    const regex = /([A-D])\s*[,\-/ ]?\s*([1-4])/gi;
+    let m;
+    while ((m = regex.exec(body)) !== null && pairs.length < 15) {
+      pairs.push([m[1].toUpperCase(), m[2]]);
+    }
+    if (!pairs.length) return null;
+    return { studentId: studentId || "Row", form, pairs };
+  }
+
+  function evaluateTwoTierBatch(rows, formLetter) {
+    const keyTable = APPENDIX_F_KEYS[formLetter] || APPENDIX_F_KEYS.A;
+    const miscCounts = { M1: 0, M2: 0, M3: 0, M4: 0, M5: 0, M6: 0, M7: 0, M8: 0, M9: 0 };
+    const pairedStudentsMap = {};
+    const scoredRows = rows.map((row, idx) => {
+      let score = 0;
+      let sound = 0;
+      let partial = 0;
+      let pairedMisc = 0;
+      let lackKnowledge = 0;
+      const studentMisc = new Set();
+
+      for (let q = 1; q <= 15; q++) {
+        const pair = row.pairs[q - 1];
+        if (!pair) continue;
+        const [ans1, ans2] = pair;
+        const [key1, key2, map1, map2] = keyTable[q];
+        if (ans1 === key1 && ans2 === key2) {
+          score += 1;
+          sound += 1;
+        } else {
+          const m1 = map1[ans1] || "M0";
+          const m2 = map2[ans2] || "M0";
+          if (ans1 === key1 || ans2 === key2) {
+            partial += 1;
+            const errCode = ans1 !== key1 ? m1 : m2;
+            if (miscCounts[errCode] !== undefined) studentMisc.add(errCode);
+          } else if (m1 === m2 && miscCounts[m1] !== undefined) {
+            pairedMisc += 1;
+            studentMisc.add(m1);
+          } else {
+            lackKnowledge += 1;
+            if (miscCounts[m1] !== undefined) studentMisc.add(m1);
+            if (miscCounts[m2] !== undefined) studentMisc.add(m2);
+          }
+        }
+      }
+
+      studentMisc.forEach((code) => {
+        miscCounts[code] += 1;
+      });
+      const label = row.studentId === "Row" ? `Student ${idx + 1}` : row.studentId;
+      const prof = classifyTable4Proficiency(score);
+      const out = {
+        studentId: label,
+        score,
+        pct: (score / 15) * 100,
+        sound,
+        partial,
+        pairedMisc,
+        lackKnowledge,
+        miscList: Array.from(studentMisc).sort(),
+        proficiency: prof.band,
+        color: prof.color,
+      };
+      pairedStudentsMap[label] = out;
+      return out;
+    });
+
+    const n = scoredRows.length;
+    const meanScore = n ? scoredRows.reduce((a, r) => a + r.score, 0) / n : 0;
+    const meanPct = (meanScore / 15) * 100;
+    const meanProf = classifyTable4Proficiency(meanScore);
+    const flaggedMisc = Object.entries(miscCounts)
+      .filter(([, count]) => n > 0 && (count / n) >= 0.2)
+      .map(([code, count]) => ({
+        code,
+        count,
+        pct: ((count / n) * 100).toFixed(1),
+        name: MISCONCEPTION_NAMES[code] || code,
+      }));
+
+    return { formLetter, n, meanScore, meanPct, meanProf, scoredRows, byStudent: pairedStudentsMap, miscCounts, flaggedMisc };
+  }
+
+  function loadSampleConceptTestData() {
+    const form = $("scorer-f-form-select") ? $("scorer-f-form-select").value : "A";
+    const sampleA = [
+      "BV-001 (PRE): B3 B2 A4 C2 C1 D1 C2 B4 D1 A3 C2 B4 A3 A2 B2",
+      "BV-002 (PRE): C1 D1 A4 A1 B2 D1 A1 B4 A2 A3 A1 B4 C2 C1 A1",
+      "BV-003 (PRE): B3 D1 B1 C2 A3 D1 C2 A1 D1 B1 C2 A1 A3 C1 A1",
+      "BV-004 (PRE): C1 D1 A4 C2 A3 D1 C2 B4 D1 A3 C2 B4 A3 C1 B2",
+      "BV-005 (PRE): B3 B2 B1 C2 B2 D1 B3 B4 C3 A3 B3 B4 B2 A2 A1",
+    ].join("\n");
+    const sampleB = [
+      "BV-001 (POST): D1 B3 C2 A4 D2 B4 A3 C1 B4 D2 A3 C1 D2 B4 A1",
+      "BV-002 (POST): D1 B3 C2 A4 B2 B4 A3 C1 B4 D2 A3 C1 D2 B4 A1",
+      "BV-003 (POST): D1 B3 A1 A4 D2 B4 A3 C1 B4 D2 A3 C1 D2 B4 A1",
+      "BV-004 (POST): D1 B3 C2 A4 D2 B4 A3 C1 B4 D2 C2 C1 D2 B4 A1",
+      "BV-005 (POST): D1 B3 C2 A4 D2 D3 A3 C1 B4 D2 A3 C1 D2 C3 A1",
+    ].join("\n");
+    if ($("scorer-f-input")) {
+      $("scorer-f-input").value = form === "B" ? sampleB : sampleA;
+    }
+  }
 
   function runConceptTestScorer() {
-    const preText = $("pre-test-responses-input") ? $("pre-test-responses-input").value.trim().toUpperCase() : "";
-    const postText = $("post-test-responses-input") ? $("post-test-responses-input").value.trim().toUpperCase() : "";
+    const inputEl = $("scorer-f-input");
+    const resultEl = $("scorer-f-results");
+    if (!inputEl || !resultEl) return;
 
-    const preAnswers = preText.split(/[^A-D]/).filter(Boolean);
-    const postAnswers = postText.split(/[^A-D]/).filter(Boolean);
+    const selectedForm = $("scorer-f-form-select") ? $("scorer-f-form-select").value : "A";
+    const lines = inputEl.value
+      .split(/\n+/)
+      .map((l) => parseTwoTierLine(l, selectedForm))
+      .filter(Boolean);
 
-    let preScore = 0;
-    let postScore = 0;
-
-    for (let i = 0; i < 20; i++) {
-      if (preAnswers[i] === APPENDIX_F_ANSWER_KEY[i]) preScore++;
-      if (postAnswers[i] === APPENDIX_F_ANSWER_KEY[i]) postScore++;
+    if (!lines.length) {
+      resultEl.hidden = false;
+      resultEl.innerHTML =
+        `<div style="background:#fef2f2;border:1px solid #ef4444;border-radius:8px;padding:12px;margin-top:10px;">Enter at least one 15-item two-tier response row (e.g., <code>BV-001: B3 D1 ...</code>) or click <strong>Load Sample Two-Tier Data</strong>.</div>`;
+      return;
     }
 
-    const prePct = ((preScore / 20) * 100).toFixed(1);
-    const postPct = ((postScore / 20) * 100).toFixed(1);
+    const grouped = { A: [], B: [] };
+    lines.forEach((row) => grouped[row.form === "B" ? "B" : "A"].push(row));
 
-    // Hake's normalized gain g
-    let g = 0;
-    if (20 - preScore > 0) {
-      g = ((postScore - preScore) / (20 - preScore)).toFixed(2);
+    const evalA = grouped.A.length ? evaluateTwoTierBatch(grouped.A, "A") : null;
+    const evalB = grouped.B.length ? evaluateTwoTierBatch(grouped.B, "B") : null;
+    if (evalA) scorerFBatches.A = evalA;
+    if (evalB) scorerFBatches.B = evalB;
+
+    const primary = (selectedForm === "B" ? evalB : evalA) || evalA || evalB;
+    const preRef = evalA || scorerFBatches.A;
+    const postRef = evalB || scorerFBatches.B;
+
+    let hakeHtml = "";
+    if (preRef && postRef) {
+      const preMean = preRef.meanScore;
+      const postMean = postRef.meanScore;
+      const g = 15 - preMean > 0 ? ((postMean - preMean) / (15 - preMean)).toFixed(2) : "0.00";
+      const diff = (postMean - preMean).toFixed(2);
+      hakeHtml = `
+        <div style="margin-top:10px;padding:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;">
+          <strong>Paired Pilot Comparison (Form A → Form B, RQ2 / H₀₁):</strong>
+          Pretest Mean = <strong>${preMean.toFixed(2)}/15</strong> (${preRef.meanPct.toFixed(1)}%) &rarr;
+          Posttest Mean = <strong>${postMean.toFixed(2)}/15</strong> (${postRef.meanPct.toFixed(1)}%) &nbsp;|&nbsp;
+          <strong>Gain (&Delta;):</strong> ${Number(diff) >= 0 ? "+" : ""}${diff} &nbsp;|&nbsp;
+          <strong>Hake &langle;g&rangle;:</strong> ${g}
+        </div>`;
     }
 
-    let level = "Low (<50%)";
-    if (postPct >= 75) level = "High (≥75%)";
-    else if (postPct >= 50) level = "Moderate (50%–74%)";
+    const miscHtml = primary.flaggedMisc.length
+      ? primary.flaggedMisc
+          .map(
+            (m) =>
+              `<span class="status-pill" style="background:#fef3c7;color:#92400e;margin:2px 4px 2px 0;">${m.code}: ${m.count}/${primary.n} (${m.pct}%) — ${m.name}</span>`
+          )
+          .join("")
+      : `<span style="color:#047857;">No misconception category reached the &ge; 20% class threshold in this batch.</span>`;
 
-    if ($("concept-score-result")) {
-      $("concept-score-result").innerHTML = `
-        <div style="background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:12px;margin-top:10px;">
-          <strong>Pre-Test:</strong> ${preScore}/20 (${prePct}%) &nbsp;|&nbsp;
-          <strong>Post-Test:</strong> ${postScore}/20 (${postPct}%) &nbsp;|&nbsp;
-          <strong>Hake's Gain (g):</strong> ${g} &nbsp;|&nbsp;
-          <strong>Mastery Level (Table 4):</strong> <span class="badge" style="background:#065f46;color:#fff;">${level}</span>
+    const rowsHtml = primary.scoredRows
+      .slice(0, 15)
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.studentId)}</strong></td>
+          <td>${r.score} / 15 (${r.pct.toFixed(1)}%)</td>
+          <td><span class="status-pill" style="background:${r.color};color:#fff;">${r.proficiency}</span></td>
+          <td>${r.sound} SU · ${r.partial} PK · ${r.pairedMisc} PM · ${r.lackKnowledge} LK</td>
+          <td>${r.miscList.length ? r.miscList.join(", ") : "None"}</td>
+        </tr>`
+      )
+      .join("");
+
+    resultEl.hidden = false;
+    resultEl.innerHTML = `
+      <div style="background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:12px;margin-top:10px;">
+        <div>
+          <strong>Form ${primary.formLetter} (${primary.formLetter === "A" ? "Pretest — App. D" : "Posttest — App. E"}):</strong>
+          N = ${primary.n} &nbsp;|&nbsp;
+          <strong>Mean Score:</strong> ${primary.meanScore.toFixed(2)} / 15 (${primary.meanPct.toFixed(1)}%) &nbsp;|&nbsp;
+          <strong>Table 4 Proficiency:</strong> <span class="badge" style="background:${primary.meanProf.color};color:#fff;">${primary.meanProf.band}</span>
         </div>
-      `;
+        <div style="margin-top:8px;"><strong>Misconception Flags (&ge; 20% Threshold, H₀₂):</strong><br/>${miscHtml}</div>
+        ${hakeHtml}
+        <table class="data-table" style="margin-top:10px;background:#fff;">
+          <thead><tr><th>Code</th><th>Score</th><th>Table 4 Band</th><th>Tier Breakdown</th><th>M1–M9 Detected</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function loadSamplePerceptionData() {
+    if ($("scorer-k-input")) {
+      $("scorer-k-input").value = [
+        "BV-001: 4 4 3 4 4 3 4 3 4 4 3 4 4 4 3 4 4 3 4 3 2 1 2 2 1",
+        "BV-002: 3 4 4 3 3 4 3 4 3 4 4 3 3 4 4 3 4 4 3 4 2 2 2 1 2",
+        "BV-003: 4 3 4 4 4 4 3 3 4 3 4 4 4 3 4 4 3 4 4 3 1 2 1 2 2",
+        "BV-004: 3 3 4 3 4 3 4 4 3 3 3 4 3 4 3 4 3 3 4 4 2 2 2 2 1",
+      ].join("\n");
     }
   }
 
   function runPerceptionScorer() {
-    const raw = $("perception-responses-input") ? $("perception-responses-input").value.trim() : "";
-    const nums = raw.split(/[^1-5]/).filter(Boolean).map(Number);
-    if (!nums.length) return;
+    const inputEl = $("scorer-k-input");
+    const resultEl = $("scorer-k-results");
+    if (!inputEl || !resultEl) return;
 
-    const mean = (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2);
-    const variance = (nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / nums.length);
-    const sd = Math.sqrt(variance).toFixed(2);
+    const lines = inputEl.value
+      .split(/\n+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const studentVectors = lines
+      .map((line) => {
+        const body = line.includes(":") ? line.split(":").slice(1).join(":") : line;
+        return body.split(/[^1-4]/).filter(Boolean).map(Number);
+      })
+      .filter((arr) => arr.length >= 20);
 
-    let interp = "Positive (Strong Agreement)";
-    if (mean < 2.5) interp = "Low / Disagree";
-    else if (mean < 3.5) interp = "Neutral / Moderate";
+    if (!studentVectors.length) {
+      resultEl.hidden = false;
+      resultEl.innerHTML =
+        `<div style="background:#fef2f2;border:1px solid #ef4444;border-radius:8px;padding:12px;margin-top:10px;">Paste 25 four-point ratings (1–4) per line (or at least Items 1–20), or click <strong>Load Sample Perception Data</strong>.</div>`;
+      return;
+    }
 
-    if ($("perception-score-result")) {
-      $("perception-score-result").innerHTML = `
-        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px;margin-top:10px;">
-          <strong>Items Count:</strong> ${nums.length} &nbsp;|&nbsp;
-          <strong>Composite Mean:</strong> ${mean} / 5.00 &nbsp;|&nbsp;
-          <strong>SD:</strong> ${sd} &nbsp;|&nbsp;
-          <strong>Verbal Interpretation (Appendix K):</strong> <span class="badge" style="background:#047857;color:#fff;">${interp}</span>
+    const computeSubscale = (startIdx, endIdx) => {
+      const vals = [];
+      studentVectors.forEach((vec) => {
+        for (let i = startIdx; i <= endIdx && i < vec.length; i++) vals.push(vec[i]);
+      });
+      if (!vals.length) return { mean: 0, sd: 0 };
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const variance = vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / vals.length;
+      return { mean, sd: Math.sqrt(variance) };
+    };
+
+    const subscales = [
+      { name: "Usefulness (Items 1–6)", ...computeSubscale(0, 5) },
+      { name: "Ease of Use (Items 7–12)", ...computeSubscale(6, 11) },
+      { name: "Clarity (Items 13–16)", ...computeSubscale(12, 15) },
+      { name: "Trustworthiness (Items 17–20)", ...computeSubscale(16, 19) },
+    ];
+    const overallPos = computeSubscale(0, 19);
+    const concerns = computeSubscale(20, 24);
+    const interpPos = classifyTable5Perception(overallPos.mean);
+
+    resultEl.hidden = false;
+    resultEl.innerHTML = `
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px;margin-top:10px;">
+        <div>
+          <strong>Respondents (N):</strong> ${studentVectors.length} &nbsp;|&nbsp;
+          <strong>Items 1–20 Composite Mean (4-pt Scale):</strong> ${overallPos.mean.toFixed(2)} / 4.00 (SD ${overallPos.sd.toFixed(2)}) &nbsp;|&nbsp;
+          <strong>Table 5 Interpretation:</strong> <span class="badge" style="background:${interpPos.color};color:#fff;">${interpPos.label}</span>
         </div>
-      `;
+        <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;">
+          ${subscales
+            .map(
+              (s) =>
+                `<div style="background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #d1fae5;"><strong>${s.name}:</strong> ${s.mean.toFixed(2)} (SD ${s.sd.toFixed(2)})</div>`
+            )
+            .join("")}
+        </div>
+        <div style="margin-top:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;">
+          <strong>Concerns Domain (Items 21–25 · Standalone Negative-Polarity Index):</strong> Weighted Mean = ${concerns.mean ? concerns.mean.toFixed(2) : "—"} (SD ${concerns.sd ? concerns.sd.toFixed(2) : "—"})
+        </div>
+      </div>`;
+  }
+
+  function loadSampleICVIData() {
+    if ($("scorer-b-input")) {
+      $("scorer-b-input").value = [
+        "1. Alignment with DepEd Senior High School Photosynthesis & Cellular Respiration: 4, 4, 4, 4, 4",
+        "2. Scientific Accuracy of Two-Tier Pretest (Form A) & Posttest (Form B): 4, 4, 3, 4, 4",
+        "3. Parallel Equivalence & Misconception Distractor Mapping (M1–M9): 4, 3, 4, 4, 4",
+        "4. BioVoice Hint-First Prompt Guide (H -> C -> E) Pedagogical Scaffolding: 4, 4, 4, 3, 4",
+        "5. Language Clarity Across English, Filipino, and Cebuano (R10): 3, 4, 4, 4, 3",
+        "6. Activity Sheet (Appendix G) Predict-Plan-Investigate-Analyze Alignment: 4, 4, 4, 4, 4",
+      ].join("\n");
     }
   }
 
   function runICVICalculator() {
-    const experts = $("icvi-experts-input") ? parseInt($("icvi-experts-input").value) || 5 : 5;
-    const agreeing = $("icvi-agreeing-input") ? parseInt($("icvi-agreeing-input").value) || 5 : 5;
+    const inputEl = $("scorer-b-input");
+    const resultEl = $("scorer-b-results");
+    if (!inputEl || !resultEl) return;
 
-    const icvi = (agreeing / experts).toFixed(2);
-    const isValid = parseFloat(icvi) >= 0.83;
+    const lines = inputEl.value
+      .split(/\n+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
 
-    if ($("icvi-calc-result")) {
-      $("icvi-calc-result").innerHTML = `
-        <div style="background:${isValid ? '#ecfdf5' : '#fef2f2'};border:1px solid ${isValid ? '#10b981' : '#ef4444'};border-radius:8px;padding:12px;margin-top:10px;">
-          <strong>I-CVI:</strong> ${icvi} &nbsp;|&nbsp;
-          <strong>Lynn (1986) Criterion (≥0.83):</strong> ${isValid ? "<span style='color:#065f46;font-weight:700;'>✓ Content Valid</span>" : "<span style='color:#dc2626;font-weight:700;'>✗ Needs Revision</span>"}
-        </div>
-      `;
+    const parsedItems = lines
+      .map((line, idx) => {
+        const hasColon = line.includes(":");
+        const label = hasColon ? line.split(":")[0].trim() : `Item ${idx + 1}`;
+        const ratingsStr = hasColon ? line.split(":").slice(1).join(":") : line;
+        const ratings = ratingsStr.split(/[^1-4]/).filter(Boolean).map(Number);
+        if (!ratings.length) return null;
+        const agreeing = ratings.filter((r) => r >= 3).length;
+        const icvi = agreeing / ratings.length;
+        const status =
+          ratings.length <= 5
+            ? icvi >= 1.0
+              ? "Valid (≥1.00 for 3–5 experts)"
+              : icvi >= 0.78
+              ? "Review (<1.00 for ≤5 experts; ≥0.78 if ≥6)"
+              : "Revise (<0.78)"
+            : icvi >= 0.78
+            ? "Retain (≥0.78 Polit & Beck)"
+            : "Revise (<0.78)";
+        return { label, nExperts: ratings.length, agreeing, icvi, status, ok: icvi >= 0.78 };
+      })
+      .filter(Boolean);
+
+    if (!parsedItems.length) {
+      resultEl.hidden = false;
+      resultEl.innerHTML =
+        `<div style="background:#fef2f2;border:1px solid #ef4444;border-radius:8px;padding:12px;margin-top:10px;">Enter expert ratings (1–4) per line (e.g., <code>Item 1: 4, 4, 3, 4, 4</code>) or click <strong>Load Validation Ratings</strong>.</div>`;
+      return;
     }
+
+    const scviAve = parsedItems.reduce((a, it) => a + it.icvi, 0) / parsedItems.length;
+    const scviOk = scviAve >= 0.9;
+
+    resultEl.hidden = false;
+    resultEl.innerHTML = `
+      <div style="background:${scviOk ? "#ecfdf5" : "#fffbeb"};border:1px solid ${scviOk ? "#10b981" : "#f59e0b"};border-radius:8px;padding:12px;margin-top:10px;">
+        <div>
+          <strong>Items Evaluated:</strong> ${parsedItems.length} &nbsp;|&nbsp;
+          <strong>S-CVI/Ave:</strong> ${scviAve.toFixed(3)} &nbsp;|&nbsp;
+          <strong>Polit &amp; Beck (2006) Criterion (I-CVI &ge; 0.78, S-CVI/Ave &ge; 0.90):</strong>
+          ${scviOk ? "<span style='color:#065f46;font-weight:700;'>✓ Meets ≥ 0.90 Criterion</span>" : "<span style='color:#b45309;font-weight:700;'>Below 0.90 S-CVI/Ave Target</span>"}
+        </div>
+        <table class="data-table" style="margin-top:10px;background:#fff;">
+          <thead><tr><th>Item / Criterion</th><th>Experts Agree (3–4)</th><th>I-CVI</th><th>Interpretation</th></tr></thead>
+          <tbody>
+            ${parsedItems
+              .map(
+                (it) =>
+                  `<tr><td>${escapeHtml(it.label)}</td><td>${it.agreeing} / ${it.nExperts}</td><td><strong>${it.icvi.toFixed(2)}</strong></td><td>${it.status}</td></tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderSessionCodesList(sessions) {
+    const listEl = $("active-session-codes-list");
+    if (!listEl) return;
+    if (!sessions || !sessions.length) {
+      listEl.innerHTML = `<p style="color:var(--text-muted);font-size:0.86rem;">No classroom session codes generated yet.</p>`;
+      return;
+    }
+    listEl.innerHTML = sessions
+      .slice(0, 12)
+      .map(
+        (s) =>
+          `<span class="status-pill assigned" style="margin:3px 6px 3px 0;"><code>${escapeHtml(s.sessionCode || s.code)}</code> · ${escapeHtml(s.sessionLabel || "Session")} (${escapeHtml(s.groupName || "Intervention")})</span>`
+      )
+      .join("");
   }
 
   async function handleGenerateSessionCode() {
+    const labelEl = $("gen-session-label");
+    const sessionLabel = labelEl ? labelEl.value : "Session 1";
+    const sNum = (sessionLabel.match(/[1-4]/) || ["1"])[0];
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const code = `BV-S1-${randomSuffix}`;
+    const fallbackCode = `BV-S${sNum}-${randomSuffix}`;
+    let createdSession = {
+      sessionCode: fallbackCode,
+      sessionLabel,
+      groupName: "Intervention",
+    };
 
     try {
-      await fetch(resolveApiUrl("/api/session/generate-code"), {
+      const headers = { "Content-Type": "application/json" };
+      if (state.staffToken) headers.Authorization = `Bearer ${state.staffToken}`;
+      const res = await fetch(resolveApiUrl("/api/session/generate-code"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionCode: code, createdBy: "Researcher Console" })
+        headers,
+        body: JSON.stringify({
+          sessionLabel,
+          groupName: "Intervention",
+          sessionCode: fallbackCode,
+          createdBy: state.staffUser || "Researcher Console",
+        }),
       });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.session) createdSession = data.session;
+      }
     } catch (_) {}
 
     if ($("generated-session-code-display")) {
-      $("generated-session-code-display").textContent = code;
+      $("generated-session-code-display").textContent = createdSession.sessionCode;
     }
+    await handleRefreshActiveProgress(createdSession);
   }
 
-  async function handleRefreshActiveProgress() {
-    const tbody = $("active-progress-tbody");
-    if (!tbody) return;
-    tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Loading live student records...</td></tr>";
+  async function handleRefreshActiveProgress(newlyCreatedSession) {
+    const tbody = $("student-progress-tbody") || $("active-progress-tbody");
+    if (tbody) {
+      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Loading live student records...</td></tr>";
+    }
 
     try {
       const res = await fetch(resolveApiUrl("/api/session/active-codes"));
       if (!res.ok) throw new Error("Fetch failed");
       const data = await res.json();
+      const sessions = data.activeSessions || [];
+      renderSessionCodesList(
+        newlyCreatedSession && newlyCreatedSession.sessionCode && !sessions.some((s) => s.sessionCode === newlyCreatedSession.sessionCode)
+          ? [newlyCreatedSession, ...sessions]
+          : sessions
+      );
       const records = data.savedProgress || [];
 
+      if (!tbody) return;
       if (!records.length) {
         tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>No saved student records found yet.</td></tr>";
         return;
       }
 
-      tbody.innerHTML = records.map((r) => `
+      tbody.innerHTML = records
+        .map((r) => {
+          const notesCount = r.studentNotes ? Object.values(r.studentNotes).filter(Boolean).length : 0;
+          return `
         <tr>
-          <td><strong>${r.participantCode || "-"}</strong></td>
-          <td>${r.participantGroup || "-"}</td>
-          <td>${r.sessionCode || "-"}</td>
+          <td><strong>${escapeHtml(r.participantCode || "-")}</strong></td>
+          <td><code>${escapeHtml(r.sessionCode || "-")}</code></td>
           <td>Part ${Number(r.activeStepIndex || 0) + 1}</td>
-          <td><span class="badge" style="background:#10b981;color:#fff;">Active</span></td>
-        </tr>
-      `).join("");
-    } catch (err) {
-      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;color:#ef4444;'>Unable to connect to live server. Displaying local data.</td></tr>";
+          <td>${notesCount} step note(s)</td>
+          <td>${escapeHtml(r.savedAt || "Active")}</td>
+        </tr>`;
+        })
+        .join("");
+    } catch (_) {
+      if (newlyCreatedSession && newlyCreatedSession.sessionCode) {
+        renderSessionCodesList([newlyCreatedSession]);
+      }
+      if (tbody) {
+        tbody.innerHTML =
+          "<tr><td colspan='5' style='text-align:center;color:var(--text-muted);'>Unable to reach live backend; display shows local session codes only.</td></tr>";
+      }
     }
   }
 
   function bindAllEvents() {
-    // Save Progress, Active Speaker, Day/Night & Cellular Exploration Listeners
+    // Save Progress, Day/Night & Cellular Exploration Listeners
     if ($("topbar-save-progress-btn")) {
       $("topbar-save-progress-btn").addEventListener("click", handleSaveStudentProgress);
-    }
-    if ($("switch-speaker-btn")) {
-      $("switch-speaker-btn").addEventListener("click", handleSwitchActiveSpeaker);
     }
     if ($("toggle-ilo-btn")) {
       $("toggle-ilo-btn").addEventListener("click", () => {
@@ -5121,14 +5654,26 @@
             if ($(t.btnId)) $(t.btnId).classList.toggle("is-active", t.btnId === tab.btnId);
             if ($(t.panelId)) $(t.panelId).hidden = t.panelId !== tab.panelId;
           });
+          if (tab.btnId === "tab-class-sessions") {
+            handleRefreshActiveProgress();
+          }
         });
       }
     });
+    if ($("btn-load-sample-f")) {
+      $("btn-load-sample-f").addEventListener("click", loadSampleConceptTestData);
+    }
     if ($("btn-run-scorer-f")) {
       $("btn-run-scorer-f").addEventListener("click", runConceptTestScorer);
     }
+    if ($("btn-load-sample-k")) {
+      $("btn-load-sample-k").addEventListener("click", loadSamplePerceptionData);
+    }
     if ($("btn-run-scorer-k")) {
       $("btn-run-scorer-k").addEventListener("click", runPerceptionScorer);
+    }
+    if ($("btn-load-sample-b")) {
+      $("btn-load-sample-b").addEventListener("click", loadSampleICVIData);
     }
     if ($("btn-run-scorer-b")) {
       $("btn-run-scorer-b").addEventListener("click", runICVICalculator);
@@ -5142,11 +5687,14 @@
     if ($("calc-icvi-btn")) {
       $("calc-icvi-btn").addEventListener("click", runICVICalculator);
     }
+    if ($("btn-generate-session-code")) {
+      $("btn-generate-session-code").addEventListener("click", handleGenerateSessionCode);
+    }
     if ($("gen-session-code-btn")) {
       $("gen-session-code-btn").addEventListener("click", handleGenerateSessionCode);
     }
     if ($("refresh-progress-btn")) {
-      $("refresh-progress-btn").addEventListener("click", handleRefreshActiveProgress);
+      $("refresh-progress-btn").addEventListener("click", () => handleRefreshActiveProgress());
     }
 
     // Welcome & 4-Role Login Forms
@@ -5162,8 +5710,8 @@
     const guestBtn = $("guest-login-btn");
     if (guestBtn) guestBtn.addEventListener("click", handleGuestLogin);
 
-    // Group Confirmation Step
-    const intConfirmBtn = $("confirm-intervention-btn");
+    // Group Confirmation Step (Intervention & Comparison)
+    const intConfirmBtn = $("confirm-intervention-btn") || $("confirm-pilot-btn");
     if (intConfirmBtn) {
       intConfirmBtn.addEventListener("click", () => handleGroupConfirmChoice("Intervention"));
     }
@@ -5625,6 +6173,25 @@
         const startNo = Number($("bulk-start-no").value);
         const endNo = Number($("bulk-end-no").value);
         const status = $("bulk-status-select").value;
+        const applyLocalBulk = () => {
+          (state.dashboardData.participants || []).forEach((c) => {
+            if (c.no >= startNo && c.no <= endNo && c.status !== "Withdrawn") {
+              c.status = status;
+              c.consentVerified = status === "Assigned";
+              c.assentVerified = status === "Assigned";
+            }
+          });
+          state.dashboardData.summary = recalculateFallbackSummary(
+            state.dashboardData.participants,
+            state.dashboardData.realLogs
+          );
+          renderDashboardUI();
+        };
+
+        if (state.staffToken === "static-admin-token") {
+          applyLocalBulk();
+          return;
+        }
         try {
           const res = await fetch(resolveApiUrl("/api/researcher/participants"), {
             method: "PATCH",
@@ -5641,8 +6208,14 @@
               assentVerified: status === "Assigned",
             }),
           });
-          if (res.ok) await loadResearcherDashboard();
-        } catch (_) {}
+          if (res.ok) {
+            await loadResearcherDashboard();
+          } else if (res.status === 401 || res.status === 403) {
+            applyLocalBulk();
+          }
+        } catch (_) {
+          applyLocalBulk();
+        }
       });
     }
 

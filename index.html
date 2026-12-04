@@ -6,7 +6,7 @@
   <title>BioVoice (Research-Made) — Interactive Photosynthesis Simulation &amp; AI Voice Platform</title>
   <meta
     name="description"
-    content="Explore photosynthesis through interactive scientific investigation and AI-assisted learning. Developed at Mindanao State University – Iligan Institute of Technology (MSU-IIT)."
+    content="Explore photosynthesis through interactive scientific investigation and AI-assisted learning. Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +17,7 @@
   <link rel="icon" type="image/svg+xml" href="biovoice-favicon.svg" />
   <link rel="apple-touch-icon" href="biovoice-favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="biovoice-favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- ==================================================================== -->
@@ -37,7 +37,7 @@
       <div class="bg-light-ray"></div>
     </div>
 
-    <!-- Welcome Top Bar with MSU-IIT Branding -->
+    <!-- Welcome Top Bar with Student Capstone Attribution -->
     <header class="welcome-header">
       <div class="biovoice-brand">
         <div class="biovoice-crest">
@@ -74,11 +74,11 @@
       <!-- Hero Introduction -->
       <div class="welcome-hero">
         <div class="welcome-badge-row">
-          <span class="welcome-pill">Mindanao State University – Iligan Institute of Technology</span>
+          <span class="welcome-pill">Made by MSU–IIT Students · BSEd Biology (Dept. of Science &amp; Mathematics Education)</span>
         </div>
         <h1 class="welcome-title">Welcome to BioVoice</h1>
         <p class="welcome-subtitle">
-          Explore photosynthesis through interactive scientific investigation and AI-assisted learning.
+          Explore photosynthesis through interactive scientific investigation and Hint-First AI voice scaffolding for senior high school learners.
         </p>
       </div>
 
@@ -146,7 +146,7 @@
             </div>
           </div>
           <p class="role-desc">
-            Manage the 200-code register, group assignments, sessions, consent verification, interaction logs, review audits, and exports.
+            Manage the 200-code participant register (Intervention &amp; Comparison groups), Study Phase lock, consent verification, interaction logs, scorers, and exports.
           </p>
           <form id="admin-login-form" class="role-form" autocomplete="off">
             <label class="field-label">
@@ -186,7 +186,7 @@
             </div>
           </div>
           <p class="role-desc">
-            Access the activity guide and simulation, monitor classroom implementation status, and record Appendix J classroom observations.
+            Access the activity guide and simulation, monitor senior high school classroom sessions, and record Appendix J classroom observations.
           </p>
           <form id="teacher-login-form" class="role-form" autocomplete="off">
             <label class="field-label">
@@ -255,11 +255,11 @@
             <span class="registered-group-label">Your assigned research group</span>
             <strong id="registered-group-name" class="registered-group-value">INTERVENTION GROUP</strong>
             <p id="registered-group-desc" class="registered-group-desc">
-              Your participant code is registered in the Intervention Group (Interactive Simulation + BioVoice AI Voice Companion).
+              Your participant code is officially registered in the Intervention Group (Interactive Photosynthesis Simulation + BioVoice AI Voice Companion).
             </p>
           </div>
           <p class="group-confirm-instruction">
-            Please select your assigned group below to confirm and proceed to the session agreement:
+            Please select your assigned group below to confirm and proceed to the session orientation agreement:
           </p>
           <div class="group-confirm-buttons">
             <button
@@ -269,7 +269,7 @@
               data-group-choice="Intervention"
             >
               <span class="group-btn-title">[ INTERVENTION GROUP ]</span>
-              <span class="group-btn-sub">Simulation + BioVoice AI Voice Support</span>
+              <span class="group-btn-sub">Simulation + BioVoice AI Voice Companion</span>
             </button>
             <button
               id="confirm-comparison-btn"
@@ -331,26 +331,10 @@
         <button id="topbar-save-progress-btn" class="save-progress-pill-btn" type="button" title="Save current progress & notes to researcher dashboard">
           💾 Save Progress
         </button>
-        <!-- Active Speaker Switcher for small groups (3-4 students sharing device) -->
-        <div id="active-speaker-container" class="active-speaker-container" title="If 3–4 students share this device, select your code before asking BioVoice">
-          <span class="speaker-label">Station:</span>
-          <select id="lab-station-select" class="speaker-select" aria-label="Lab Station Group">
-            <option value="Group 1">Station 1</option>
-            <option value="Group 2">Station 2</option>
-            <option value="Group 3">Station 3</option>
-            <option value="Group 4">Station 4</option>
-            <option value="Group 5">Station 5</option>
-            <option value="Group 6">Station 6</option>
-            <option value="Group 7">Station 7</option>
-            <option value="Group 8">Station 8</option>
-            <option value="Group 9">Station 9</option>
-            <option value="Group 10">Station 10</option>
-            <option value="Group 11">Station 11</option>
-            <option value="Group 12">Station 12</option>
-          </select>
-          <span class="speaker-label">Active:</span>
+        <!-- Active Individual Participant Indicator -->
+        <div id="active-speaker-container" class="active-speaker-container" title="Active individual participant code for this session">
+          <span class="speaker-label">Participant:</span>
           <strong id="active-speaker-badge" class="active-speaker-badge">BV-001</strong>
-          <button id="switch-speaker-btn" class="mini-ghost-btn" type="button" title="Switch active participant code">Switch</button>
         </div>
         <button id="open-guide-modal-btn" class="topbar-link-btn" type="button">
           📖 Activity Guide
@@ -403,7 +387,7 @@
       <!-- PRIMARY WORKSPACE: PHOTOSYNTHESIS SIMULATION (VERTICALLY STACKED)-->
       <!-- ================================================================ -->
       <main id="simulation-main-column" class="simulation-main-column" aria-label="Photosynthesis Investigation Workspace">
-        <!-- Collapsible Activity Learning Objectives (DepEd Grade 11 Biology 1 — Quarter 2 · Appendix G-1) -->
+        <!-- Collapsible Activity Learning Objectives (DepEd Senior High School Biology · Appendix G-1) -->
         <section class="ilo-header-card" aria-label="Intended Learning Outcomes">
           <button id="toggle-ilo-btn" class="ilo-toggle-btn" type="button" aria-expanded="false" aria-controls="ilo-content-collapse">
             <span><strong>Activity Learning Objectives</strong></span>
@@ -1100,7 +1084,7 @@
               <span class="comp-icon" aria-hidden="true">👩‍🏫</span>
               <div>
                 <strong>Teacher-Led Support Point (<span id="comp-sp-label">SP1</span>):</strong>
-                <span>Write your initial idea in the worksheet box below first, then raise your hand to ask your Biology teacher for a guiding hint, clarification, or explanation.</span>
+                <span>Write your initial idea in the worksheet box below first, then raise your hand to ask your Biology teacher for a guiding question or clarification.</span>
               </div>
             </div>
           </div>
@@ -1247,7 +1231,7 @@
               <div>
                 <h2 class="bv-title">BioVoice AI Companion</h2>
                 <span id="bv-logging-badge" class="bv-logging-badge">
-                  Intervention Mode · Appendix I Logging Active
+                  Pilot Mode · Appendix I Logging Active
                 </span>
               </div>
             </div>
@@ -1402,7 +1386,7 @@
       </div>
 
       <div class="dashboard-topbar-actions">
-        <span id="dashboard-user-badge" class="profile-badge">researcher_admin · Researcher/Admin</span>
+        <span id="dashboard-user-badge" class="profile-badge">abdillah · Researcher/Admin</span>
         <button id="dashboard-preview-sim-btn" class="secondary-btn" type="button">
           🧪 Open Simulation &amp; BioVoice Workspace
         </button>
@@ -1430,7 +1414,7 @@
         </article>
         <article class="dash-metric-card">
           <span class="metric-label">Consent &amp; Assent Verified</span>
-          <strong id="metric-consent-verified">109</strong>
+          <strong id="metric-consent-verified">54</strong>
           <small>Appendix A verified on file</small>
         </article>
         <article class="dash-metric-card">
@@ -1463,12 +1447,12 @@
         <!-- Scorer F Panel -->
         <div id="scorer-f-panel" class="scorer-tab-panel">
           <div class="scorer-box">
-            <h3>Appendix F Two-Tier Diagnostic Scorer (Forms A &amp; B · Items 1–15)</h3>
-            <p>Enter student 15 two-tier answers (e.g. <code>B,3; D,1; A,4...</code>) or click "Load Sample Class Data". 1 point awarded only when BOTH tiers are correct.</p>
+            <h3>Appendix F Two-Tier Diagnostic Scorer (Pretest Form A &amp; Posttest Form B · Items 1–15)</h3>
+            <p>Enter one student or class batch per line (<code>BV-001: B,3; D,1; A,4...</code> up to 15 items; for paired Pretest &rarr; Posttest Hake &langle;g&rangle;, also load or enter Posttest Form B) or click "Load Sample Two-Tier Data". 1 point awarded only when BOTH tiers are correct; M1–M9 detected automatically per Appendix F-3.</p>
             <div class="scorer-input-row">
               <select id="scorer-f-form-select">
-                <option value="A">Form A (Pretest)</option>
-                <option value="B">Form B (Posttest)</option>
+                <option value="A">Pretest Form A (App. D · Item 15 NOAA)</option>
+                <option value="B">Posttest Form B (App. E · Item 15 NASA)</option>
               </select>
               <select id="scorer-f-group-select">
                 <option value="Intervention">Intervention Group</option>
@@ -1477,6 +1461,12 @@
               <button id="btn-load-sample-f" class="secondary-btn" type="button">Load Sample Two-Tier Data</button>
               <button id="btn-run-scorer-f" class="primary-btn" type="button">Compute Appendix F Scores</button>
             </div>
+            <textarea
+              id="scorer-f-input"
+              rows="4"
+              style="width:100%;margin-top:0.65rem;font-family:var(--font-mono,monospace);font-size:0.8rem;"
+              placeholder="Optional: paste 15 items per student line, e.g. BV-001: B3 D1 A4 C2 A3 D1 C2 B4 D1 A3 C2 B4 A3 C1 A1"
+            ></textarea>
             <div id="scorer-f-results" class="scorer-result-container" hidden></div>
           </div>
         </div>
@@ -1485,9 +1475,17 @@
         <div id="scorer-k-panel" class="scorer-tab-panel" hidden>
           <div class="scorer-box">
             <h3>Appendix K BioVoice Perception Questionnaire Scorer (Table 5 · 4-Point Likert)</h3>
-            <p>Computes subscale means and SDs: Usefulness (U1–U6), Ease of Use (E1–E6), Clarity (C1–C4), Trust (T1–T4), and Concerns (K1–K5).</p>
-            <button id="btn-load-sample-k" class="secondary-btn" type="button">Load Sample Perception Data</button>
-            <button id="btn-run-scorer-k" class="primary-btn" type="button">Compute Perception Means</button>
+            <p>Computes subscale weighted means, SDs, Cronbach's &alpha; estimate, and Table 5 descriptors (3.25–4.00 Very High; 2.50–3.24 High; 1.75–2.49 Low; 1.00–1.74 Very Low): Usefulness (U1–U6), Ease of Use (E1–E6), Clarity (C1–C4), Trust (T1–T4), and standalone Concerns (K1–K5).</p>
+            <div class="scorer-input-row">
+              <button id="btn-load-sample-k" class="secondary-btn" type="button">Load Sample Perception Data</button>
+              <button id="btn-run-scorer-k" class="primary-btn" type="button">Compute Perception Means</button>
+            </div>
+            <textarea
+              id="scorer-k-input"
+              rows="4"
+              style="width:100%;margin-top:0.65rem;font-family:var(--font-mono,monospace);font-size:0.8rem;"
+              placeholder="Optional: paste 25 comma/space-separated 1–4 ratings per student line, e.g. BV-001: 4 4 3 4 4 3 ..."
+            ></textarea>
             <div id="scorer-k-results" class="scorer-result-container" hidden></div>
           </div>
         </div>
@@ -1496,9 +1494,17 @@
         <div id="scorer-b-panel" class="scorer-tab-panel" hidden>
           <div class="scorer-box">
             <h3>Appendix B Content Validity Index (I-CVI &amp; S-CVI/Ave) Calculator</h3>
-            <p>Calculates item and scale CVI for 4 expert validators (Ratings 1 to 4; Agreement = 3 or 4; Cutoff &ge; 0.78).</p>
-            <button id="btn-load-sample-b" class="secondary-btn" type="button">Load Validation Ratings</button>
-            <button id="btn-run-scorer-b" class="primary-btn" type="button">Calculate I-CVI &amp; S-CVI</button>
+            <p>Calculates item and scale CVI for 4–6 expert validators (Ratings 1 to 4; Agreement = 3 or 4; Cutoff &ge; 0.78 per Polit &amp; Beck, 2006; Target S-CVI/Ave &ge; 0.90).</p>
+            <div class="scorer-input-row">
+              <button id="btn-load-sample-b" class="secondary-btn" type="button">Load Validation Ratings</button>
+              <button id="btn-run-scorer-b" class="primary-btn" type="button">Calculate I-CVI &amp; S-CVI</button>
+            </div>
+            <textarea
+              id="scorer-b-input"
+              rows="4"
+              style="width:100%;margin-top:0.65rem;font-family:var(--font-mono,monospace);font-size:0.8rem;"
+              placeholder="Optional: one item/criterion per line (e.g. A1 Relevance: 4, 4, 3, 4)"
+            ></textarea>
             <div id="scorer-b-results" class="scorer-result-container" hidden></div>
           </div>
         </div>
@@ -1557,9 +1563,10 @@
           <label class="field-label">
             <span>Study Phase (Assessment Lock)</span>
             <select id="cfg-study-phase">
-              <option value="Implementation">Implementation (BioVoice Active for Intervention)</option>
-              <option value="Pretest">Pretest — Form A (BioVoice Locked)</option>
-              <option value="Posttest">Posttest — Form B (BioVoice Locked)</option>
+              <option value="Implementation">Active Session (BioVoice Active for Intervention; Off for Comparison)</option>
+              <option value="Pilot">Pilot Active (BioVoice Active for Intervention; Off for Comparison)</option>
+              <option value="Pretest">Pretest — Form A (O₁ · BioVoice Locked)</option>
+              <option value="Posttest">Posttest — Form B (O₂ · BioVoice Locked)</option>
             </select>
           </label>
           <label class="field-label">
@@ -1575,7 +1582,7 @@
             <select id="cfg-official-plant">
               <option value="Hydrilla">Hydrilla verticillata (Standard Submerged)</option>
               <option value="Elodea">Elodea canadensis (Submerged)</option>
-              <option value="Water Hyacinth">Water Hyacinth (Floating Comparison)</option>
+              <option value="Water Hyacinth">Water Hyacinth (Floating Specimen)</option>
             </select>
           </label>
           <label class="field-label">
@@ -1668,7 +1675,7 @@
         <div class="dash-panel-header">
           <div>
             <span class="eyebrow">Official Register (BV-001 to BV-200)</span>
-            <h2>Participant Code Registration, PINs, Group Assignment &amp; Consent Verification</h2>
+            <h2>Participant Code Registration, Group Assignment, PINs &amp; Consent Verification</h2>
           </div>
           <div class="dash-header-btns">
             <button id="validate-codes-btn" class="secondary-btn" type="button">
@@ -1691,9 +1698,9 @@
             aria-label="Search participant code"
           />
           <select id="participant-group-filter" aria-label="Filter by Group">
-            <option value="ALL">All Groups</option>
-            <option value="Intervention">Intervention</option>
-            <option value="Comparison">Comparison</option>
+            <option value="ALL">All Groups (200 Codes)</option>
+            <option value="Intervention">Intervention Group</option>
+            <option value="Comparison">Comparison Group</option>
             <option value="Reserve">Reserve</option>
           </select>
           <select id="participant-status-filter" aria-label="Filter by Status">
@@ -1785,7 +1792,7 @@
             <option value="I1">I1 · Need for light</option>
             <option value="I2">I2 · Bubble count as rate</option>
             <option value="I3">I3 · Lamp distance &amp; light</option>
-            <option value="I4">I4 · Dark setup comparison</option>
+            <option value="I4">I4 · Dark control &amp; cellular respiration</option>
             <option value="I5">I5 · High-light leveling off</option>
             <option value="I6">I6 · Repeated trials &amp; mean</option>
             <option value="I7">I7 · Constant variables</option>
@@ -1840,7 +1847,7 @@
     <div class="modal-window terms-modal-window">
       <header class="modal-header">
         <div>
-          <span class="eyebrow">MSU-IIT Research Session Orientation</span>
+          <span class="eyebrow">Research Session Orientation</span>
           <h2 id="terms-modal-title">Before You Begin</h2>
         </div>
       </header>
@@ -1850,7 +1857,7 @@
         </p>
         <ol class="terms-list">
           <li>
-            <strong>Purpose of the Platform:</strong> BioVoice is an educational learning platform designed to help Grade 11 Biology 1 students investigate photosynthesis and build conceptual understanding.
+            <strong>Purpose of the Platform:</strong> BioVoice is a student-developed educational learning platform designed to help senior high school learners investigate photosynthesis and build conceptual understanding.
           </li>
           <li>
             <strong>How the Photosynthesis Simulation Works:</strong> You will test how lamp distance and light condition (<code>10 cm</code>, <code>20 cm</code>, <code>30 cm</code>, <code>40 cm</code>, and <code>Dark</code>) affect oxygen bubble production over a <strong>60-second observation time</strong>.
@@ -1862,19 +1869,19 @@
             <strong>Participant Code Privacy:</strong> Official participant codes (<code>BV-001</code> through <code>BV-200</code>) are used instead of student names inside this web application to protect your privacy.
           </li>
           <li>
-            <strong>Voice and Typed Questions:</strong> For students in the <strong>Intervention Group</strong>, spoken or typed questions asked to BioVoice and BioVoice's responses are recorded as anonymized research interaction data.
+            <strong>Voice and Typed Questions:</strong> For senior high school learners in the <strong>Intervention Group</strong>, spoken or typed questions asked to BioVoice and BioVoice's responses are recorded as anonymized research interaction data. Learners in the <strong>Comparison Group</strong> complete the same interactive simulation with teacher-led support.
           </li>
           <li>
-            <strong>Hints, Clarifications, and Explanations Only:</strong> BioVoice provides hints first, followed by clarifications and explanations to guide your thinking—it will never give out test answers or write final worksheet answers for you.
+            <strong>Hints, Clarifications, and Explanations Only:</strong> BioVoice provides hints first, followed by clarifications and explanations to guide your thinking—it will never give out Pretest or Posttest answers or write final worksheet answers for you.
           </li>
           <li>
             <strong>Verify with Your Activity Sheet and Teacher:</strong> Always compare BioVoice explanations and simulation observations with your printed Student Activity Sheet (Appendix G) and your Biology teacher's guidance.
           </li>
           <li>
-            <strong>School and Research Conduct:</strong> Your participation follows Iligan City National High School classroom rules and MSU-IIT ethical research standards.
+            <strong>School and Research Conduct:</strong> Your participation follows Iligan City National High School classroom rules and student capstone ethical research standards under MSU–IIT BSEd Biology.
           </li>
           <li>
-            <strong>Questions or Concerns:</strong> You may raise your hand and ask your Biology teacher or the MSU-IIT research team at any time if you have questions or concerns.
+            <strong>Questions or Concerns:</strong> You may raise your hand and ask your Biology teacher or the student researchers at any time if you have questions or concerns.
           </li>
           <li>
             <strong>Session Confirmation:</strong> Clicking <strong>"I Agree and Continue"</strong> below confirms that you understand how the BioVoice platform works for today's learning session.
@@ -1902,7 +1909,7 @@
     <div class="modal-window content-modal-window">
       <header class="modal-header">
         <div>
-          <span class="eyebrow">Appendix G &amp; DepEd Strengthened SHS Biology 1</span>
+          <span class="eyebrow">Appendix G &amp; DepEd Strengthened Senior High School Curriculum</span>
           <h2 id="guide-modal-title">Student Activity Guide: Investigating Photosynthesis</h2>
         </div>
         <button id="close-guide-modal-btn" class="modal-close-btn" type="button" aria-label="Close Activity Guide">
@@ -1915,7 +1922,7 @@
           <p>
             <strong>Title:</strong> <em>Investigating How Light Intensity Affects the Rate of Photosynthesis in Aquatic Plants</em>
           </p>
-          <p>Aligned with the <strong>DepEd Strengthened Senior High School Curriculum — Biology 1 (Grade 11, SY 2026–2027)</strong>:</p>
+          <p>Aligned with the <strong>DepEd Strengthened Senior High School Curriculum (SY 2026–2027)</strong> for senior high school learners:</p>
           <ul>
             <li><strong>LC 1:</strong> Describe how photosynthetic organisms capture light energy and convert it into chemical energy.</li>
             <li><strong>LC 2:</strong> Identify the raw materials (carbon dioxide and water) and products (glucose and oxygen) of photosynthesis.</li>
@@ -1996,7 +2003,7 @@
     <div class="modal-window content-modal-window">
       <header class="modal-header">
         <div>
-          <span class="eyebrow">MSU-IIT Educational Technology &amp; Biology Research</span>
+          <span class="eyebrow">Student Capstone Educational Technology &amp; Biology Research</span>
           <h2 id="about-modal-title">About BioVoice</h2>
         </div>
         <button id="close-about-modal-btn" class="modal-close-btn" type="button" aria-label="Close About BioVoice">
@@ -2007,30 +2014,30 @@
         <section class="guide-section">
           <h3>1. Overview &amp; Purpose of BioVoice</h3>
           <p>
-            <strong>BioVoice</strong> (<em>Embedding an AI-Assisted Voice Interaction Tool in a Biology Activity to Improve Senior High School Students’ Conceptual Understanding</em>) is an integrated educational platform that combines an interactive photosynthesis laboratory simulation with a guardrailed, multilingual AI voice learning companion.
+            <strong>BioVoice</strong> (<em>Embedding an AI-Assisted Voice Interaction Tool in a Biology Activity Website to Address Photosynthesis Misconceptions Among Senior High School Students</em>) is a student-developed capstone web platform that combines an interactive photosynthesis laboratory simulation with a guardrailed, multilingual AI voice learning companion.
           </p>
           <p>
-            The platform helps Grade 11 Biology 1 students connect observable experimental evidence (oxygen bubble production across light conditions) with underlying cellular processes (light-dependent reactions, photolysis of water, Calvin cycle, and limiting factors).
+            The platform helps senior high school learners connect observable experimental evidence (oxygen bubble production across light conditions) with underlying cellular processes (light-dependent reactions, photolysis of water, Calvin cycle, limiting factors, and NOAA/NASA carbon-cycle reasoning) across both the <strong>Intervention Group</strong> (Simulation + BioVoice AI Voice Companion) and the <strong>Comparison Group</strong> (Simulation + Teacher-Led Investigation).
           </p>
         </section>
 
         <section class="guide-section">
           <h3>2. How the Simulation and AI Assistant Work Together</h3>
           <p>
-            Students conduct 60-second photosynthesis trials at multiple lamp distances and in a dark control. At six structured support points (<strong>SP1 Predict</strong> through <strong>SP6 Revise</strong>), students in the Intervention group can speak or type questions in <strong>English</strong>, <strong>Filipino</strong>, or <strong>Cebuano (Bisaya)</strong>. BioVoice automatically detects the student's language and responds using a <strong>Hint-First</strong> pedagogical scaffold (Hint → Clarification → Explanation) while keeping scientific terminology accurate and never giving away test answers.
+            Students conduct 60-second photosynthesis trials at multiple lamp distances and in a dark control. At six structured support points (<strong>SP1 Predict</strong> through <strong>SP6 Revise</strong>), senior high school learners in the <strong>Intervention Group</strong> can speak or type questions in <strong>English</strong>, <strong>Filipino</strong>, or <strong>Cebuano (Bisaya)</strong>. BioVoice automatically detects the learner's language and responds using a <strong>Hint-First</strong> pedagogical scaffold (Hint → Clarification → Explanation) while keeping scientific terminology accurate and remaining strictly locked during Pretest Form A and Posttest Form B. Learners in the <strong>Comparison Group</strong> complete the same interactive simulation and six-step activity sheet with teacher-led support while BioVoice remains off.
           </p>
         </section>
 
         <section class="guide-section">
-          <h3>3. Research Identity &amp; Institutional Attribution</h3>
+          <h3>3. Research Identity &amp; Capstone Attribution</h3>
           <div class="about-meta-grid">
             <div>
-              <strong>Institution:</strong><br />
-              Mindanao State University – Iligan Institute of Technology (MSU-IIT)
+              <strong>Platform Attribution:</strong><br />
+              Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education
             </div>
             <div>
               <strong>College &amp; Degree Program:</strong><br />
-              College of Education — Bachelor of Secondary Education, Major in Biology
+              College of Education — Bachelor of Secondary Education Science, Major in Biology
             </div>
             <div>
               <strong>Researchers:</strong><br />
@@ -2042,11 +2049,11 @@
             </div>
             <div>
               <strong>Partner Research Site:</strong><br />
-              Iligan City National High School, Iligan City, Philippines (Grade 11 Biology 1, SY 2026–2027)
+              Iligan City National High School, Iligan City, Philippines (Senior High School Learners, SY 2026–2027)
             </div>
             <div>
               <strong>Curriculum Basis:</strong><br />
-              DepEd Strengthened Senior High School Curriculum — Biology 1 (DM 12, s. 2026)
+              DepEd Strengthened Senior High School Curriculum (DM 12, s. 2026)
             </div>
           </div>
         </section>
@@ -2054,7 +2061,7 @@
         <section class="guide-section">
           <h3>4. Privacy &amp; Ethical Research Safeguards</h3>
           <p>
-            To protect student privacy in compliance with the Philippine Data Privacy Act of 2012 (RA 10173), no student names, emails, or personal identifiers are entered into the web platform. Participation uses pseudonymous codes (<code>BV-001</code> to <code>BV-200</code>), requires verified Parental Consent and Student Assent (Appendix A), and stores only structured interaction summaries (Appendix I) rather than raw biometric audio recordings.
+            To protect student privacy in compliance with the Philippine Data Privacy Act of 2012 (RA 10173), no student names, emails, or personal identifiers are entered into the web platform. Participation uses pseudonymous participant codes (<code>BV-001</code> to <code>BV-200</code>), requires verified Parental Consent and Student Assent (Appendix A), and stores only structured interaction summaries (Appendix I) rather than raw biometric audio recordings.
           </p>
         </section>
       </div>
@@ -2093,7 +2100,7 @@
         </div>
 
         <form id="monitoring-form" class="monitoring-form">
-          <h3>Record Classroom Observation &amp; Implementation Fidelity (Appendix J)</h3>
+          <h3>Record Classroom Observation &amp; Pilot Fidelity (Appendix J)</h3>
           <div class="config-grid">
             <label class="field-label">
               <span>Session Number</span>
@@ -2115,7 +2122,7 @@
             </label>
             <label class="field-label">
               <span>Teacher / Facilitator Name</span>
-              <input id="mon-teacher-name" type="text" placeholder="e.g., Grade 11 Biology Teacher" />
+              <input id="mon-teacher-name" type="text" placeholder="e.g., Senior High School Biology Teacher" />
             </label>
           </div>
 
@@ -2210,6 +2217,6 @@
   </div>
 
   <script src="photosynthesisModel.js"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

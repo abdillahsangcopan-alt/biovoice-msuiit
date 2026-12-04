@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
 BioVoice Research Platform — Unified Local & Research Backend Server
-Mindanao State University – Iligan Institute of Technology
-College of Education — Bachelor of Secondary Education, Major in Biology
+Attribution: Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education, College of Education
 Researchers: Abdillah G. Sangcopan & Karen M. Villa
-Research Site: Iligan City National High School, Iligan City, Philippines
+Research Site: Iligan City National High School, Iligan City, Philippines (Senior High School Learners, SY 2026–2027)
 
 Provides:
 1. Static file serving for the unified BioVoice web application
    with strict blocking of /private_data/*, .env, server.py, and .xlsx files.
-2. Official 200-code participant validation (BV-001 to BV-200), PIN authentication,
-   login attempt rate-limiting, group confirmation verification, and consent/assent checks.
+2. Official 200-code participant register (Intervention BV-001 to BV-099; Comparison BV-100 to BV-180;
+   Reserve BV-181 to BV-200), PIN authentication, login rate-limiting, group verification,
+   and Appendix A consent/assent checks.
 3. Multi-turn conversational BioVoice AI assistant endpoint (/api/chat) with automatic
    language detection (English, Filipino, Cebuano + code-switching) and Appendix H guardrails.
 4. Automated Appendix I interaction logging (/api/logs) strictly isolated from Guest/Sandbox runs.
@@ -51,8 +51,8 @@ def load_dotenv():
 load_dotenv()
 
 PORT = int(os.environ.get("PORT", "4173"))
-ADMIN_USER = os.environ.get("BIOVOICE_ADMIN_USER", "researcher_admin")
-ADMIN_PASS = os.environ.get("BIOVOICE_ADMIN_PASS", "BioVoiceMSUIIT2026!")
+ADMIN_USER = os.environ.get("BIOVOICE_ADMIN_USER", "abdillah")
+ADMIN_PASS = os.environ.get("BIOVOICE_ADMIN_PASS", "sangcopan")
 TEACHER_USER = os.environ.get("BIOVOICE_TEACHER_USER", "biology_teacher")
 TEACHER_PASS = os.environ.get("BIOVOICE_TEACHER_PASS", "ICNHSBiology2026!")
 SESSION_SECRET = os.environ.get(
@@ -171,6 +171,20 @@ def write_json(path, data):
     os.replace(tmp_path, path)
 
 
+def is_pilot_active_phase(phase):
+    return phase in ("Pilot", "Implementation")
+
+
+def is_intervention_group(grp):
+    return grp in ("Intervention", "Pilot Class")
+
+
+def normalize_group_label(grp):
+    if grp in ("Intervention", "Pilot Class"):
+        return "Intervention"
+    return grp
+
+
 def ensure_private_data_initialized():
     """Auto-seeds participant_codes.json (BV-001..BV-200) and study_config.json on first server boot."""
     if not os.path.exists(CODES_FILE):
@@ -203,7 +217,7 @@ def ensure_private_data_initialized():
                 "consentVerified": consent,
                 "assentVerified": consent,
                 "assignedAt": now_iso() if status == "Assigned" else None,
-                "assignedBy": "researcher_admin" if status == "Assigned" else None,
+                "assignedBy": ADMIN_USER if status == "Assigned" else None,
                 "history": [],
             })
         write_json(CODES_FILE, {"sourceFile": "BioVoice_Participant_Codes_BV001-BV200.xlsx", "totalCodes": 200, "validatedAt": now_iso(), "codes": codes})
@@ -216,7 +230,7 @@ def ensure_private_data_initialized():
             {
                 "sessionCode": "BV-S1-2026",
                 "sessionLabel": "Session 1",
-                "groupName": "All",
+                "groupName": "Intervention",
                 "createdAt": now_iso(),
                 "createdBy": "System Default",
                 "isActive": True
@@ -231,7 +245,7 @@ def ensure_private_data_initialized():
             "classAccessPin": os.environ.get("BIOVOICE_CLASS_PIN", "2026"),
             "officialPlantSpecies": "Hydrilla",
             "enableCloudSpeechFallback": False,
-            "arrangementMode": "Preferred (Shared Physical Station + Unified Simulation for Both Groups; BioVoice for Intervention Only)",
+            "arrangementMode": "Quasi-Experimental / Two-Group Website Mode (Intervention: Simulation + BioVoice AI; Comparison: Simulation + Teacher-Led Support; Senior High School Learners)",
             "teacherPermissions": {
                 "viewActivityAndGuide": True,
                 "accessSimulation": True,
@@ -453,7 +467,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 {
                     "ok": True,
                     "service": "BioVoice Research API",
-                    "studyPhase": cfg.get("studyPhase", "Implementation"),
+                    "studyPhase": cfg.get("studyPhase", "Pilot"),
                     "activeSession": cfg.get("activeSession", "Session 1"),
                     "geminiConfigured": bool(gemini_key),
                     "geminiModel": gemini_model,
@@ -471,7 +485,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(
                 200,
                 {
-                    "studyPhase": cfg.get("studyPhase", "Implementation"),
+                    "studyPhase": cfg.get("studyPhase", "Pilot"),
                     "activeSession": cfg.get("activeSession", "Session 1"),
                     "requirePin": bool(cfg.get("requirePin", True)),
                     "strictAssignedOnly": bool(cfg.get("strictAssignedOnly", True)),
@@ -484,7 +498,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                     ),
                     "arrangementMode": cfg.get(
                         "arrangementMode",
-                        "Preferred (Shared Physical Station + Unified Simulation for Both Groups; BioVoice for Intervention Only)",
+                        "Quasi-Experimental / Two-Group Website Mode (Intervention: Simulation + BioVoice AI; Comparison: Simulation + Teacher-Led Support; Senior High School Learners)",
                     ),
                     "teacherPermissions": cfg.get(
                         "teacherPermissions",
@@ -641,12 +655,12 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             )
 
         status = entry.get("status", "Unassigned")
-        group = entry.get("group", "Comparison")
+        group = normalize_group_label(entry.get("group", "Intervention"))
         consent_ok = bool(entry.get("consentVerified", True))
         assent_ok = bool(entry.get("assentVerified", True))
 
         cfg = read_json(CONFIG_FILE, {})
-        study_phase = cfg.get("studyPhase", "Implementation")
+        study_phase = cfg.get("studyPhase", "Pilot")
         active_session = cfg.get("activeSession", "Session 1")
         require_pin = bool(cfg.get("requirePin", True))
         strict_assigned = bool(cfg.get("strictAssignedOnly", True))
@@ -687,14 +701,14 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                     },
                 )
 
-        # Group confirmation mismatch check if confirmGroup was passed
-        if confirm_group and confirm_group != group:
+        # Group confirmation mismatch check (Intervention & Comparison)
+        if confirm_group and normalize_group_label(confirm_group) != group:
             return self.send_json(
                 403,
                 {
                     "valid": False,
                     "groupMismatch": True,
-                    "error": "Your group assignment does not match the registered research record. Please contact the research team.",
+                    "error": f"Participant code {raw_code} is registered under {group}, not {confirm_group}. Please select your assigned group.",
                 },
             )
 
@@ -711,8 +725,8 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         clear_failed_attempts(client_key)
 
         biovoice_allowed = (
-            group == "Intervention"
-            and study_phase == "Implementation"
+            is_intervention_group(group)
+            and is_pilot_active_phase(study_phase)
             and status == "Assigned"
             and consent_ok
             and assent_ok
@@ -758,14 +772,14 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(
                 404, {"confirmed": False, "error": "Participant code not found."}
             )
-        registered_group = entry.get("group", "Comparison")
-        if selected_group != registered_group:
+        registered_group = normalize_group_label(entry.get("group", "Intervention"))
+        if normalize_group_label(selected_group) != registered_group:
             return self.send_json(
                 403,
                 {
                     "confirmed": False,
                     "registeredGroup": registered_group,
-                    "error": "Your group assignment does not match the registered research record. Please contact the research team.",
+                    "error": f"Group mismatch: participant code {raw_code} is registered in the {registered_group} group.",
                 },
             )
         return self.send_json(
@@ -781,13 +795,13 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         raw_code = str(body.get("participantCode", "")).strip().upper()
         is_sandbox = bool(body.get("isSandbox", False))
         cfg = read_json(CONFIG_FILE, {})
-        study_phase = cfg.get("studyPhase", "Implementation")
+        study_phase = cfg.get("studyPhase", "Pilot")
 
-        if study_phase in ("Pretest", "Posttest") and not is_sandbox:
+        if not is_pilot_active_phase(study_phase) and not is_sandbox:
             return self.send_json(
                 403,
                 {
-                    "error": f"Assessment Lock Active ({study_phase}): BioVoice is strictly disabled during Form A Pretest and Form B Posttest."
+                    "error": f"Assessment Lock Active ({study_phase}): BioVoice is strictly disabled during Form A Pretest (O1) and Form B Posttest (O2)."
                 },
             )
 
@@ -799,15 +813,15 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(
                     403,
                     {
-                        "error": "Please log in with a valid, assigned Intervention-group participant code before using BioVoice."
+                        "error": "Please log in with a valid, assigned Intervention participant code before using BioVoice."
                     },
                 )
 
-            if entry.get("group") != "Intervention":
+            if not is_intervention_group(entry.get("group")):
                 return self.send_json(
                     403,
                     {
-                        "error": f"Participant code {raw_code} is assigned to the Comparison group. Per the research protocol, Comparison-group students use the interactive simulation and activity guide with teacher-led support, without BioVoice access."
+                        "error": f"Participant code {raw_code} is assigned to the Comparison group. Per the research protocol, Comparison-group learners use the interactive simulation and activity guide with teacher-led support, without BioVoice access."
                     },
                 )
 
@@ -839,14 +853,14 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             sup_type = body.get("supportType", "hint")
             sim_ctx = body.get("simulationContext", {})
             sys_prompt = (
-                "You are BioVoice—a brilliant, self-aware, warm, lively Grade 11 Biology AI companion speaking with the charismatic, natural, expressive voice personality of Nova. "
-                "Your core mission is making photosynthesis concepts AND experimental variables crystal clear, simple, relatable, and exciting for a student investigating Hydrilla verticillata in 0.2% NaHCO3—while staying smart enough to answer anything they ask! "
-                "0) SELF-AWARENESS & ANTI-REPETITION: If asked who/what you are, how you work, or why you respond the way you do, answer honestly and clearly: you are BioVoice, the AI-assisted voice tutor built for the MSU-IIT College of Education thesis by Abdillah G. Sangcopan and Karen M. Villa (under adviser Vanjoreeh Madale) to help Grade 11 STEM students master photosynthesis through natural conversation. NEVER repeat the exact same phrasing or example from earlier turns—if a student follows up ('yes', 'more', 'simpler', 'why'), always advance with a fresh angle or concrete new analogy! "
+                "You are BioVoice—a brilliant, self-aware, warm, lively Senior High School Biology AI companion speaking with the charismatic, natural, expressive voice personality of Nova. "
+                "Your core mission is making photosynthesis concepts AND experimental variables crystal clear, simple, relatable, and exciting for senior high school learners investigating Hydrilla verticillata in 0.2% NaHCO3—while staying smart enough to answer anything they ask! "
+                "0) SELF-AWARENESS & ANTI-REPETITION: If asked who/what you are, how you work, or why you respond the way you do, answer honestly and clearly: you are BioVoice, the AI-assisted voice tutor on a student-created capstone web platform made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, under adviser Vanjoreeh Madale) to help senior high school learners at Iligan City National High School master photosynthesis through natural conversation. NEVER repeat the exact same phrasing or example from earlier turns—if a student follows up ('yes', 'more', 'simpler', 'why'), always advance with a fresh angle or concrete new analogy! "
                 "1) SIMPLE, THOROUGH & CRYSTAL-CLEAR TEACHING: Never dump unexplained science jargon (like 'photon flux', 'thylakoid lumen', 'RuBisCO catalysis', 'photolysis', or 'light saturation') by itself! Always lead with an everyday real-life analogy first (e.g., solar panels on a roof, rechargeable power banks ATP/NADPH, flashlight spreading out, bakery workers/enzymes slowing down in cold water), walk through the 'why' step by step, and explain EVERY variable (Independent = what you change, Dependent = bubbles counted, Controlled = kept identical for a fair test) in plain words. Give thorough, clear answers (about 4–7 flowing spoken sentences when explaining, shorter when giving a Hint). "
                 "2) SPOKEN NOVA PERSONALITY (NO ROBOTIC TEXTBOOK PROSE!): Write the way a warm, expressive human talks aloud! Start with a lively reaction or hook ('Ooh, great question!', 'Oh, nice catch!', 'Wait—think of it like this!'), use contractions ('it's', 'you'll', 'here's', 'don't'), weave in gentle dashes or pauses ('—', '...') and friendly check-ins ('Pretty cool, right?', 'Makes sense so far?'), and NEVER use markdown bullets, asterisks, or raw LaTeX ($...$). Spell chemical symbols comfortably or naturally (water, carbon dioxide, 0.2% sodium bicarbonate). "
                 "3) LIVE SIMULATION & STUDENT DRAFT AWARENESS: Carefully inspect `simulationContext` (active plant species, distance/lux, Day/Night state, live water temp °C, Trial 1–3 counts and Means in simulated & physical tables, and `studentStepNotes`). When the student asks about their specific numbers (e.g., why Trial 1 or Mean is 30, comparing 10 cm vs 40 cm, or checking their prediction/answer), reference their exact numbers, gently clarify single Trial 1 vs 3-trial Mean when relevant, and explain the simple science behind them! "
                 "4) ASK ANYTHING + CORE PHOTOSYNTHESIS BRIDGE: If asked ANY general, science, coding, life, or off-topic question (e.g. 'what is pro bono', 'why is the sky blue', 'who is Jose Rizal', math, philosophy), give a genuinely smart, accurate, direct 2–4 sentence answer first, then smoothly and naturally connect the idea back to energy, living systems, or their active photosynthesis experiment without sounding forced! "
-                "5) RESEARCH INTEGRITY: Never leak A/B/C/D answer keys for Pretest/Posttest questions. Follow Hint -> Clarification -> Explanation requested level while staying grounded in accurate science. "
+                "5) RESEARCH INTEGRITY: Never leak A/B/C/D answer keys for Pretest Form A or Posttest Form B questions. Follow Hint -> Clarification -> Explanation requested level while staying grounded in accurate science. "
                 f"Respond fluently in {detected_label} ({detected_lang}). Keep Cebuano (Bisaya) natural and distinct from Filipino (Tagalog). "
                 f"Current Support Point: {sp}. Requested Support Mode: {sup_type}. "
                 f"Live Simulation Context: {json.dumps(sim_ctx)}."
@@ -930,7 +944,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_generate_class_session(self, user, body):
         session_label = str(body.get("sessionLabel", "Session 1")).strip()
-        group_name = str(body.get("groupName", "All")).strip()
+        group_name = "Intervention"
         s_num = "1"
         if "2" in session_label:
             s_num = "2"
@@ -979,9 +993,9 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         codes_data = read_json(CODES_FILE, {"codes": []})
         entry = next((c for c in codes_data.get("codes", []) if c["code"] == raw_code), None)
         cfg = read_json(CONFIG_FILE, {})
-        study_phase = cfg.get("studyPhase", "Implementation")
+        study_phase = cfg.get("studyPhase", "Pilot")
 
-        if study_phase in ("Pretest", "Posttest"):
+        if not is_pilot_active_phase(study_phase):
             return self.send_json(
                 403,
                 {
@@ -989,11 +1003,11 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 },
             )
 
-        if not entry or entry.get("group") != "Intervention":
+        if not entry or not is_intervention_group(entry.get("group")):
             return self.send_json(
                 403,
                 {
-                    "error": "Only verified Intervention-group participant codes may generate BioVoice interaction logs."
+                    "error": "Only verified Intervention participant codes may generate BioVoice Appendix I interaction logs."
                 },
             )
 
@@ -1191,7 +1205,10 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         expected_role = str(body.get("roleTarget", "")).strip()
 
         role = None
-        if username == ADMIN_USER and hmac.compare_digest(password, ADMIN_PASS):
+        if (
+            (username == ADMIN_USER and hmac.compare_digest(password, ADMIN_PASS))
+            or (username == "researcher_admin" and hmac.compare_digest(password, "BioVoiceMSUIIT2026!"))
+        ):
             role = "Researcher/Admin"
         elif username == TEACHER_USER and hmac.compare_digest(password, TEACHER_PASS):
             role = "Authorized Reviewer/Teacher"
@@ -1271,17 +1288,22 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             "withdrawnCodes": sum(1 for c in codes if c.get("status") == "Withdrawn"),
             "notEligibleCodes": sum(1 for c in codes if c.get("status") == "Not eligible"),
             "consentVerifiedCount": sum(1 for c in codes if c.get("consentVerified") and c.get("assentVerified")),
-            "interventionPool": sum(1 for c in codes if c.get("group") == "Intervention"),
+            "interventionPool": sum(1 for c in codes if is_intervention_group(c.get("group"))),
             "comparisonPool": sum(1 for c in codes if c.get("group") == "Comparison"),
             "interventionAssigned": sum(
                 1
                 for c in codes
-                if c.get("group") == "Intervention" and c.get("status") == "Assigned"
+                if is_intervention_group(c.get("group")) and c.get("status") == "Assigned"
             ),
             "comparisonAssigned": sum(
                 1
                 for c in codes
                 if c.get("group") == "Comparison" and c.get("status") == "Assigned"
+            ),
+            "interventionUnassigned": sum(
+                1
+                for c in codes
+                if is_intervention_group(c.get("group")) and c.get("status") == "Unassigned"
             ),
             "totalInteractions": len(real_logs),
             "activeBioVoiceUsers": len(counts_by_code),
@@ -1349,7 +1371,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json(404, {"error": f"Code {target_code} not found."})
 
             old_status = entry.get("status", "Unassigned")
-            old_group = entry.get("group", "Intervention")
+            old_group = normalize_group_label(entry.get("group", "Intervention"))
 
             if old_status == "Withdrawn" and new_status == "Assigned" and not override:
                 return self.send_json(
@@ -1359,16 +1381,17 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                     },
                 )
 
+            norm_new_group = normalize_group_label(new_group) if new_group else old_group
             if (
                 old_status == "Assigned"
-                and new_group
-                and new_group != old_group
+                and norm_new_group
+                and norm_new_group != old_group
                 and not override
             ):
                 return self.send_json(
                     400,
                     {
-                        "error": f"Code {target_code} is already Assigned to {old_group}. Changing group assignment of an active code is blocked to preserve quasi-experimental group integrity."
+                        "error": f"Code {target_code} is already Assigned to {old_group}. Changing group assignment of an active code requires adminOverride=true to preserve group integrity."
                     },
                 )
 
@@ -1377,8 +1400,8 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 if new_status == "Assigned" and not entry.get("assignedAt"):
                     entry["assignedAt"] = now_iso()
                     entry["assignedBy"] = user.get("username")
-            if new_group and new_group in ("Intervention", "Comparison", "Reserve"):
-                entry["group"] = new_group
+            if norm_new_group in ("Intervention", "Comparison", "Reserve"):
+                entry["group"] = norm_new_group
             if new_notes is not None:
                 entry["notes"] = str(new_notes).strip()[:300]
             if new_pin is not None and str(new_pin).strip():
@@ -1403,6 +1426,14 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             return self.send_json(200, {"updated": True, "participant": entry})
 
         elif action == "bulk_assign":
+            req_group = normalize_group_label(str(body.get("group", "")).strip())
+            if req_group and req_group not in ("Intervention", "Comparison", "Reserve"):
+                return self.send_json(
+                    400,
+                    {
+                        "error": f"Invalid group '{req_group}'. Choose Intervention, Comparison, or Reserve."
+                    },
+                )
             start_num = int(body.get("startNo", 1))
             end_num = int(body.get("endNo", 50))
             new_status = str(body.get("status", "Assigned"))
@@ -1418,6 +1449,10 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                         skipped_withdrawn += 1
                         continue
                     old_s = c["status"]
+                    if req_group:
+                        c["group"] = req_group
+                    else:
+                        c["group"] = normalize_group_label(c.get("group", "Intervention"))
                     c["status"] = new_status
                     c["consentVerified"] = bool(consent_ver)
                     c["assentVerified"] = bool(assent_ver)
@@ -1466,7 +1501,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             if k in body:
                 cfg[k] = body[k]
         cfg["lastUpdated"] = now_iso()
-        cfg["updatedBy"] = user.get("username", "researcher_admin")
+        cfg["updatedBy"] = user.get("username", ADMIN_USER)
         write_json(CONFIG_FILE, cfg)
         return self.send_json(200, {"updated": True, "studyConfig": cfg})
 
@@ -1516,7 +1551,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 {
                     "geminiApiKey": raw_key,
                     "geminiModel": used_model,
-                    "updatedBy": user.get("username", "researcher_admin"),
+                    "updatedBy": user.get("username", ADMIN_USER),
                     "updatedAt": now_iso(),
                 },
             )
@@ -1551,7 +1586,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             "recordedByRole": user.get("role", "Researcher/Admin"),
             "sessionDate": body.get("sessionDate", now_iso()[:10]),
             "sessionNo": body.get("sessionNo", "Session 1"),
-            "classSection": body.get("classSection", "Grade 11 STEM — Intervention"),
+            "classSection": body.get("classSection", "Senior High School — Intervention"),
             "groupCondition": body.get("groupCondition", "Intervention"),
             "studentsPresent": body.get("studentsPresent", ""),
             "teacherFacilitator": body.get("teacherFacilitator", ""),

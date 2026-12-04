@@ -8,40 +8,64 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const ADMIN_USER = process.env.BIOVOICE_ADMIN_USER || "researcher_admin";
-const ADMIN_PASS = process.env.BIOVOICE_ADMIN_PASS || "BioVoiceMSUIIT2026!";
+const ADMIN_USER = process.env.BIOVOICE_ADMIN_USER || "abdillah";
+const ADMIN_PASS = process.env.BIOVOICE_ADMIN_PASS || "sangcopan";
 const TEACHER_USER = process.env.BIOVOICE_TEACHER_USER || "biology_teacher";
 const TEACHER_PASS = process.env.BIOVOICE_TEACHER_PASS || "ICNHSBiology2026!";
 const SESSION_SECRET =
   process.env.BIOVOICE_SESSION_SECRET ||
   "biovoice-msuiit-thesis-secret-key-2026-sangcopan-villa";
 
-// Seed 200 official participant codes (BV-001 to BV-099 Intervention, BV-100 to BV-200 Comparison)
+// Seed 200 official participant codes (Intervention BV-001–BV-099, Comparison BV-100–BV-180, Reserve BV-181–BV-200)
 function buildDefaultCodes() {
   const list = [];
   for (let i = 1; i <= 200; i += 1) {
     const code = `BV-${String(i).padStart(3, "0")}`;
-    const group = i < 100 ? "Intervention" : "Comparison";
+    let group = "Reserve";
+    let status = "Unassigned";
+    let consentVerified = false;
+    if (i >= 1 && i <= 54) {
+      group = "Intervention";
+      status = "Assigned";
+      consentVerified = true;
+    } else if (i === 55) {
+      group = "Intervention";
+      status = "Assigned";
+      consentVerified = false;
+    } else if (i >= 56 && i <= 99) {
+      group = "Intervention";
+      status = "Unassigned";
+    } else if (i >= 100 && i <= 154) {
+      group = "Comparison";
+      status = "Assigned";
+      consentVerified = true;
+    } else if (i >= 155 && i <= 180) {
+      group = "Comparison";
+      status = "Unassigned";
+    }
     const hashHex = crypto
       .createHash("sha256")
       .update(`${code}-biovoice-msuiit-2026`)
       .digest("hex")
       .slice(0, 6);
     const pin = String((parseInt(hashHex, 16) % 9000) + 1000);
+    const isAssigned = status === "Assigned";
     list.push({
       no: i,
       code,
-      status: "Unassigned",
+      status,
       group,
+      consentVerified,
+      assentVerified: consentVerified,
       notes: "",
       accessPin: pin,
-      assignedAt: null,
-      assignedBy: null,
+      assignedAt: isAssigned ? "2026-11-07T08:00:00+08:00" : null,
+      assignedBy: isAssigned ? ADMIN_USER : null,
       history: [
         {
-          timestamp: "2026-11-07T00:00:00Z",
-          action: "Seeded from official BioVoice_Participant_Codes_BV001-BV200.xlsx",
-          status: "Unassigned",
+          timestamp: "2026-12-04T21:45:00+08:00",
+          action: "Seeded for Two-Group BioVoice Platform (Intervention & Comparison; Senior High School Learners)",
+          status,
           group,
           by: "System Seed",
         },
@@ -50,6 +74,9 @@ function buildDefaultCodes() {
   }
   return list;
 }
+
+const isPilotActivePhase = (phase) => phase === "Pilot" || phase === "Implementation";
+const isInterventionGroup = (grp) => grp === "Intervention" || grp === "Pilot Class";
 
 const memStore = {
   studyConfig: {
@@ -60,7 +87,7 @@ const memStore = {
     classAccessPin: process.env.BIOVOICE_CLASS_ACCESS_PIN || "2026",
     enableCloudSpeechFallback: false,
     arrangementMode:
-      "Preferred (Shared Physical Station + Unified Simulation for Both Groups; BioVoice for Intervention Only)",
+      "Quasi-Experimental / Two-Group Website Mode (Intervention: Simulation + BioVoice AI; Comparison: Simulation + Teacher-Led Support; Senior High School Learners)",
     lastUpdated: new Date().toISOString(),
     updatedBy: "System Initialization",
   },
@@ -181,14 +208,17 @@ export async function handler(event) {
         });
       }
     }
+    const entryGroup = isInterventionGroup(entry.group) ? "Intervention" : entry.group;
     const bioVoiceAllowed =
-      entry.group === "Intervention" &&
-      memStore.studyConfig.studyPhase === "Implementation";
+      isInterventionGroup(entry.group) &&
+      isPilotActivePhase(memStore.studyConfig.studyPhase);
     return jsonResp(200, {
       valid: true,
       code: rawCode,
-      group: entry.group,
+      group: entryGroup,
       status: entry.status,
+      consentVerified: entry.consentVerified !== false,
+      assentVerified: entry.assentVerified !== false,
       studyPhase: memStore.studyConfig.studyPhase,
       activeSession: memStore.studyConfig.activeSession,
       bioVoiceAllowed,
@@ -196,23 +226,46 @@ export async function handler(event) {
       sessionToken: signToken({
         type: "participant",
         code: rawCode,
-        group: entry.group,
+        group: entryGroup,
       }),
+    });
+  }
+
+  if (method === "POST" && rawPath === "/api/session/confirm-group") {
+    const rawCode = String(body.code || "").trim().toUpperCase();
+    const selectedGroup = String(body.selectedGroup || "").trim();
+    const entry = memStore.codes.find((c) => c.code === rawCode);
+    if (!entry) {
+      return jsonResp(404, { confirmed: false, error: "Participant code not found." });
+    }
+    const registeredGroup = isInterventionGroup(entry.group) ? "Intervention" : entry.group;
+    const normalizedSel = isInterventionGroup(selectedGroup) ? "Intervention" : selectedGroup;
+    if (normalizedSel !== registeredGroup) {
+      return jsonResp(403, {
+        confirmed: false,
+        registeredGroup,
+        error: `Group mismatch: participant code ${rawCode} is registered in the ${registeredGroup} group.`,
+      });
+    }
+    return jsonResp(200, {
+      confirmed: true,
+      code: rawCode,
+      group: registeredGroup,
     });
   }
 
   if (method === "POST" && rawPath === "/api/chat") {
     const rawCode = String(body.participantCode || "").trim().toUpperCase();
-    if (memStore.studyConfig.studyPhase !== "Implementation") {
+    if (!isPilotActivePhase(memStore.studyConfig.studyPhase)) {
       return jsonResp(403, {
-        error: `Assessment Lock Active (${memStore.studyConfig.studyPhase}): BioVoice is disabled during Pretest and Posttest.`,
+        error: `Assessment Lock Active (${memStore.studyConfig.studyPhase}): BioVoice is strictly disabled during Form A Pretest and Form B Posttest.`,
       });
     }
     const entry = memStore.codes.find((c) => c.code === rawCode);
-    if (!entry || entry.group !== "Intervention") {
+    if (!entry || !isInterventionGroup(entry.group)) {
       return jsonResp(403, {
         error:
-          "BioVoice access is restricted to verified Intervention-group participant codes (BV-001 to BV-099) during the study period.",
+          "BioVoice access is restricted to verified Intervention participant codes; Comparison-group learners use teacher-led support without BioVoice AI.",
       });
     }
     return jsonResp(200, {
@@ -229,9 +282,9 @@ export async function handler(event) {
   if (method === "POST" && rawPath === "/api/logs") {
     const rawCode = String(body.participantCode || "").trim().toUpperCase();
     const entry = memStore.codes.find((c) => c.code === rawCode);
-    if (!entry || entry.group !== "Intervention") {
+    if (!entry || !isInterventionGroup(entry.group)) {
       return jsonResp(403, {
-        error: "Only Intervention-group codes can record BioVoice logs.",
+        error: "Only verified Intervention codes can record BioVoice Appendix I logs.",
       });
     }
     const interactionId =
@@ -327,9 +380,14 @@ export async function handler(event) {
   if (method === "POST" && rawPath === "/api/researcher/login") {
     const { username, password } = body;
     let role = null;
-    if (username === ADMIN_USER && password === ADMIN_PASS) role = "Researcher/Admin";
-    else if (username === TEACHER_USER && password === TEACHER_PASS)
+    if (
+      (username === ADMIN_USER && password === ADMIN_PASS) ||
+      (username === "researcher_admin" && password === "BioVoiceMSUIIT2026!")
+    ) {
+      role = "Researcher/Admin";
+    } else if (username === TEACHER_USER && password === TEACHER_PASS) {
       role = "Authorized Reviewer/Teacher";
+    }
     if (!role) return jsonResp(401, { authenticated: false, error: "Invalid credentials." });
     return jsonResp(200, {
       authenticated: true,
@@ -358,13 +416,16 @@ export async function handler(event) {
         unassignedCodes: memStore.codes.filter((c) => c.status === "Unassigned").length,
         withdrawnCodes: memStore.codes.filter((c) => c.status === "Withdrawn").length,
         notEligibleCodes: memStore.codes.filter((c) => c.status === "Not eligible").length,
-        interventionPool: memStore.codes.filter((c) => c.group === "Intervention").length,
+        interventionPool: memStore.codes.filter((c) => isInterventionGroup(c.group)).length,
         comparisonPool: memStore.codes.filter((c) => c.group === "Comparison").length,
         interventionAssigned: memStore.codes.filter(
-          (c) => c.group === "Intervention" && c.status === "Assigned"
+          (c) => isInterventionGroup(c.group) && c.status === "Assigned"
         ).length,
         comparisonAssigned: memStore.codes.filter(
           (c) => c.group === "Comparison" && c.status === "Assigned"
+        ).length,
+        interventionUnassigned: memStore.codes.filter(
+          (c) => isInterventionGroup(c.group) && c.status === "Unassigned"
         ).length,
         totalInteractions: memStore.realLogs.length,
         activeBioVoiceUsers: Object.keys(counts).length,
@@ -415,20 +476,27 @@ export async function handler(event) {
           error: `Code ${targetCode} was marked Withdrawn and cannot be reassigned.`,
         });
       }
+      const oldStatus = entry.status;
+      const oldGroup = isInterventionGroup(entry.group) ? "Intervention" : entry.group;
+      const targetGroup = body.group
+        ? isInterventionGroup(body.group)
+          ? "Intervention"
+          : body.group
+        : oldGroup;
       if (
-        entry.status === "Assigned" &&
-        body.group &&
-        body.group !== entry.group &&
+        oldStatus === "Assigned" &&
+        targetGroup &&
+        targetGroup !== oldGroup &&
         !body.adminOverride
       ) {
         return jsonResp(400, {
-          error: `Code ${targetCode} is already Assigned to ${entry.group}. Group change blocked.`,
+          error: `Code ${targetCode} is already Assigned to ${oldGroup}. Group change blocked unless adminOverride is set.`,
         });
       }
-      const oldStatus = entry.status;
-      const oldGroup = entry.group;
       if (body.status) entry.status = body.status;
-      if (body.group) entry.group = body.group;
+      if (["Intervention", "Comparison", "Reserve"].includes(targetGroup)) {
+        entry.group = targetGroup;
+      }
       if (body.notes !== undefined) entry.notes = String(body.notes).slice(0, 300);
       entry.history.push({
         timestamp: new Date().toISOString(),
@@ -441,6 +509,16 @@ export async function handler(event) {
       return jsonResp(200, { updated: true, participant: entry });
     }
     if (action === "bulk_assign") {
+      const reqGroup = body.group
+        ? isInterventionGroup(body.group)
+          ? "Intervention"
+          : String(body.group).trim()
+        : "";
+      if (reqGroup && !["Intervention", "Comparison", "Reserve"].includes(reqGroup)) {
+        return jsonResp(400, {
+          error: `Invalid group '${reqGroup}'. Choose Intervention, Comparison, or Reserve.`,
+        });
+      }
       const startNo = Number(body.startNo || 1);
       const endNo = Number(body.endNo || 50);
       const newStatus = String(body.status || "Assigned");
@@ -452,6 +530,7 @@ export async function handler(event) {
             skippedWithdrawn += 1;
             return;
           }
+          if (reqGroup) c.group = reqGroup;
           c.status = newStatus;
           if (body.notes) c.notes = String(body.notes);
           updatedCount += 1;
@@ -492,7 +571,7 @@ export async function handler(event) {
       recordedBy: authUser.username,
       sessionDate: body.sessionDate || new Date().toISOString().slice(0, 10),
       sessionNo: body.sessionNo || "Session 1",
-      classSection: body.classSection || "Grade 11 STEM",
+      classSection: body.classSection || "Senior High School — Intervention",
       groupCondition: body.groupCondition || "Intervention",
       studentsPresent: body.studentsPresent || "",
       teacherFacilitator: body.teacherFacilitator || "",

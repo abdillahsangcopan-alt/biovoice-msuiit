@@ -7,7 +7,7 @@
   "classAccessPin": "2026",
   "officialPlantSpecies": "Hydrilla",
   "enableCloudSpeechFallback": false,
-  "arrangementMode": "Preferred (Shared Physical Station + Unified Simulation for Both Groups; BioVoice for Intervention Only)",
+  "arrangementMode": "Quasi-Experimental / Two-Group Website Mode (Intervention: Simulation + BioVoice AI; Comparison: Simulation + Teacher-Led Support; Senior High School Learners)",
   "teacherPermissions": {
     "viewActivityAndGuide": true,
     "accessSimulation": true,
@@ -17,6 +17,6 @@
     "viewAnonymizedLogs": false,
     "exportRawData": false
   },
-  "lastUpdated": "2026-11-08T02:08:00+08:00",
-  "updatedBy": "researcher_admin"
+  "lastUpdated": "2026-12-04T21:50:03+08:00",
+  "updatedBy": "abdillah"
 }

@@ -1,6 +1,6 @@
 /**
  * photosynthesisModel.js
- * Pure mathematical simulation model for BioVoice (MSU-IIT / ICNHS Grade 11 Biology 1)
+ * Pure mathematical simulation model for BioVoice (MSU-IIT / ICNHS Senior High School Biology)
  * Computes:
  *  - Inverse-square illuminance E(d)
  *  - Dynamic live water temperature T(t) responding to lamp distance and thermal radiation
