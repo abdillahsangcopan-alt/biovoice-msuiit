@@ -450,7 +450,38 @@
     return group === "Intervention" || group === "Pilot Class";
   }
 
+  function saveLocalRegister(participants) {
+    try {
+      const slim = (participants || []).map((p) => ({
+        code: p.code,
+        group: p.group,
+        status: p.status,
+        consentVerified: p.consentVerified,
+        assentVerified: p.assentVerified,
+        notes: p.notes || "",
+      }));
+      localStorage.setItem("biovoice_local_register", JSON.stringify(slim));
+    } catch (_) {}
+  }
+
+  function applyLocalRegisterOverrides(list) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("biovoice_local_register") || "[]");
+      const map = {};
+      saved.forEach((s) => (map[s.code] = s));
+      list.forEach((p) => {
+        const s = map[p.code];
+        if (s) Object.assign(p, s);
+      });
+    } catch (_) {}
+    return list;
+  }
+
   function generateFallback200Codes() {
+    return applyLocalRegisterOverrides(buildDefault200Codes());
+  }
+
+  function buildDefault200Codes() {
     const list = [];
     for (let i = 1; i <= 200; i++) {
       const code = "BV-" + String(i).padStart(3, "0");
@@ -4578,6 +4609,7 @@
         target.assentVerified = consent;
         target.notes = notes;
       }
+      saveLocalRegister(state.dashboardData.participants);
       state.dashboardData.summary = recalculateFallbackSummary(
         state.dashboardData.participants,
         state.dashboardData.realLogs
@@ -6328,49 +6360,127 @@
       $("bulk-apply-btn").addEventListener("click", async () => {
         const startNo = Number($("bulk-start-no").value);
         const endNo = Number($("bulk-end-no").value);
-        const status = $("bulk-status-select").value;
-        const applyLocalBulk = () => {
-          (state.dashboardData.participants || []).forEach((c) => {
-            if (c.no >= startNo && c.no <= endNo && c.status !== "Withdrawn") {
-              c.status = status;
-              c.consentVerified = status === "Assigned";
-              c.assentVerified = status === "Assigned";
-            }
+        const action = $("bulk-status-select").value;
+        const statusEl = $("bulk-save-status");
+        const btn = $("bulk-apply-btn");
+        const participants = state.dashboardData.participants || [];
+        const byCode = {};
+        participants.forEach((p) => (byCode[p.code] = p));
+
+        // 1. Collect every row the researcher edited on screen (unsaved progress)
+        const changes = {};
+        document.querySelectorAll("#participants-tbody tr").forEach((row) => {
+          const sel = row.querySelector(".p-group-sel");
+          if (!sel) return;
+          const code = sel.getAttribute("data-code");
+          const p = byCode[code];
+          if (!p) return;
+          const group = sel.value;
+          const status = row.querySelector(".p-status-sel").value;
+          const consent = row.querySelector(".p-consent-chk").checked;
+          const notes = row.querySelector(".p-notes-inp").value;
+          const curGroup = isInterventionGroup(p.group) ? "Intervention" : p.group || "Reserve";
+          const curConsent = Boolean(p.consentVerified && p.assentVerified);
+          if (group !== curGroup || status !== p.status || consent !== curConsent || notes !== (p.notes || "")) {
+            changes[code] = { code, group, status, consent, notes, edited: true };
+          }
+        });
+
+        // 2. Apply the bulk action to the range (rows edited by hand keep their edits)
+        if (action !== "SaveOnly") {
+          participants.forEach((p) => {
+            if (p.no < startNo || p.no > endNo || changes[p.code]) return;
+            const base = {
+              code: p.code,
+              group: isInterventionGroup(p.group) ? "Intervention" : p.group || "Reserve",
+              status: p.status,
+              consent: Boolean(p.consentVerified && p.assentVerified),
+              notes: p.notes || "",
+            };
+            if (action === "Pending") base.consent = false;
+            else if (action === "UnassignedPending") {
+              base.status = "Unassigned";
+              base.consent = false;
+            } else if (action === "Assigned") {
+              base.status = "Assigned";
+              base.consent = true;
+            } else if (action === "Unassigned") base.status = "Unassigned";
+            changes[p.code] = base;
           });
-          state.dashboardData.summary = recalculateFallbackSummary(
-            state.dashboardData.participants,
-            state.dashboardData.realLogs
-          );
+        }
+
+        const list = Object.values(changes);
+        if (!list.length) {
+          if (statusEl) statusEl.textContent = "No changes to save.";
+          return;
+        }
+
+        const applyLocal = () => {
+          list.forEach((c) => {
+            const p = byCode[c.code];
+            if (!p) return;
+            p.group = c.group;
+            p.status = c.status;
+            p.consentVerified = c.consent;
+            p.assentVerified = c.consent;
+            p.notes = c.notes;
+          });
+          saveLocalRegister(participants);
+          state.dashboardData.summary = recalculateFallbackSummary(participants, state.dashboardData.realLogs);
           renderDashboardUI();
         };
 
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = `Saving ${list.length} code(s)...`;
+
         if (state.staffToken === "static-admin-token") {
-          applyLocalBulk();
+          applyLocal();
+          if (btn) btn.disabled = false;
+          if (statusEl) statusEl.textContent = `Saved ✓ ${list.length} code(s)`;
           return;
         }
-        try {
-          const res = await fetch(resolveApiUrl("/api/researcher/participants"), {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${state.staffToken}`,
-            },
-            body: JSON.stringify({
-              action: "bulk_assign",
-              startNo,
-              endNo,
-              status,
-              consentVerified: status === "Assigned",
-              assentVerified: status === "Assigned",
-            }),
-          });
-          if (res.ok) {
-            await loadResearcherDashboard();
-          } else if (res.status === 401 || res.status === 403) {
-            applyLocalBulk();
+
+        let saved = 0;
+        let failed = 0;
+        const sendOne = async (c) => {
+          try {
+            const res = await fetch(resolveApiUrl("/api/researcher/participants"), {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${state.staffToken}`,
+              },
+              body: JSON.stringify({
+                action: "update_single",
+                code: c.code,
+                group: c.group,
+                status: c.status,
+                consentVerified: c.consent,
+                assentVerified: c.consent,
+                notes: c.notes,
+                adminOverride: true,
+                reason: "Researcher/Admin bulk save",
+              }),
+            });
+            if (res.ok) saved++;
+            else failed++;
+          } catch (_) {
+            failed++;
           }
-        } catch (_) {
-          applyLocalBulk();
+          if (statusEl) statusEl.textContent = `Saving ${saved + failed}/${list.length}...`;
+        };
+        for (let i = 0; i < list.length; i += 8) {
+          await Promise.all(list.slice(i, i + 8).map(sendOne));
+        }
+
+        // Update the on-screen register with what was saved, then re-sync from the server
+        applyLocal();
+        await loadResearcherDashboard();
+        if (btn) btn.disabled = false;
+        if (statusEl) {
+          statusEl.textContent = failed
+            ? `Saved ${saved}, failed ${failed} (check login/server)`
+            : `Saved ✓ ${saved} code(s)`;
         }
       });
     }

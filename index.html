@@ -17,7 +17,7 @@
   <link rel="icon" type="image/svg+xml" href="biovoice-favicon.svg" />
   <link rel="apple-touch-icon" href="biovoice-favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="biovoice-favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- ==================================================================== -->
@@ -1718,12 +1718,16 @@
             <span>Bulk Range (#1–200):</span>
             <input id="bulk-start-no" type="number" min="1" max="200" value="1" aria-label="Bulk start number" />
             <span>to</span>
-            <input id="bulk-end-no" type="number" min="1" max="200" value="54" aria-label="Bulk end number" />
-            <select id="bulk-status-select" aria-label="Bulk target status">
+            <input id="bulk-end-no" type="number" min="1" max="200" value="200" aria-label="Bulk end number" />
+            <select id="bulk-status-select" aria-label="Bulk action">
+              <option value="SaveOnly">Save All My Row Edits Only</option>
+              <option value="Pending">Set Consent &amp; Assent Pending (keep group/status)</option>
+              <option value="UnassignedPending">Set Unassigned + Consent Pending</option>
               <option value="Assigned">Set Assigned + Consent Verified</option>
-              <option value="Unassigned">Set Unassigned</option>
+              <option value="Unassigned">Set Unassigned (keep consent)</option>
             </select>
-            <button id="bulk-apply-btn" class="secondary-btn" type="button">Apply Bulk</button>
+            <button id="bulk-apply-btn" class="secondary-btn" type="button">Apply Bulk &amp; Save All</button>
+            <span id="bulk-save-status" style="font-size:0.8rem;margin-left:0.4rem;"></span>
           </div>
         </div>
 
@@ -2230,7 +2234,7 @@
     </div>
   </div>
 
-  <script src="photosynthesisModel.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="photosynthesisModel.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
