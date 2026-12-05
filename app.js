@@ -96,16 +96,16 @@
       name: "Hydrilla",
       scientific: "Hydrilla verticillata",
       habit: "Submerged Aquatic Macrophyte",
-      svgLabel: "Specimen: Hydrilla verticillata (Submerged shoot) · Controlled Water Bath: 26.0 °C",
+      svgLabel: "Specimen: Hydrilla verticillata (Submerged shoot) · 0.2% NaHCO₃ Bath (26.0 °C Start; Coupled Warming)",
       description:
-        "Submerged stems with whorled serrated leaves (4–8 per node). Oxygen produced during the light-dependent reactions nucleates at the cut stem and leaf nodes as countable rising bubbles.",
+        "Submerged stems with whorled serrated leaves (4–8 per node). Oxygen produced during Photosystem II water splitting (photolysis) nucleates at the cut stem and leaf nodes as countable rising bubbles in the simulated mathematical model.",
       bubbleOriginY: 176,
     },
     Elodea: {
       name: "Elodea",
       scientific: "Elodea canadensis",
       habit: "Submerged Aquatic Macrophyte",
-      svgLabel: "Specimen: Elodea canadensis (Submerged shoot) · Controlled Water Bath: 26.0 °C",
+      svgLabel: "Specimen: Elodea canadensis (Submerged shoot) · 0.2% NaHCO₃ Bath (26.0 °C Start; Coupled Warming)",
       description:
         "Submerged pondweed with thicker stems and dense, broader smooth oval leaves in whorls of 3–4. Releases steady streams of underwater oxygen bubbles from cut stem vessels under illumination.",
       bubbleOriginY: 177,
@@ -143,9 +143,9 @@
       spCode: "SP2",
       stepLabel: "Step 2 of 6",
       partTitle: "Part 2: Plan — Support Point SP2",
-      lcTag: "Support Point SP2 · LC 3 (Experimental Design)",
+      lcTag: "Support Point SP2 · Inquiry Design & Variables",
       prompt:
-        "Identify your Independent Variable (what you change), Dependent Variable (what you count in 60 seconds), and Constant Variables (plant shoot, 0.2% NaHCO₃, 26.0 °C water bath). Why do we perform 3 trials per condition?",
+        "Identify your manipulated condition (lamp distance/light with coupled mild radiant warmth), dependent variable (simulated bubbles counted per 60 s), and controlled constants (plant shoot, 0.2% NaHCO₃, white LED + heat filter, 60 s timer, 26.0 °C starting bath). Why do we perform 3 trials per condition?",
       placeholder:
         "List the independent, dependent, and constant variables, and explain why 3 trials improve reliability...",
       minChars: 8,
@@ -210,21 +210,21 @@
   ];
 
   const IDEA_CATALOG = {
-    I1: "Need for light in photosynthesis",
-    I2: "Bubble count as sign of rate",
-    I3: "Lamp distance and light strength",
-    I4: "Dark control (0 lx) & cellular respiration",
-    I5: "High-light leveling off",
-    I6: "Repeated trials and mean",
-    I7: "Constant variables / fair test",
-    I8: "Light energy to chemical energy (glucose)",
-    I9: "Value of photosynthesis & NOAA/NASA carbon evaluation",
+    I1: "Need for light & raw materials/products",
+    I2: "Bubble count as O₂ rate & water photolysis",
+    I3: "Lamp distance & light intensity (lux)",
+    I4: "Dark Control (0 lx) & cellular respiration",
+    I5: "High-light leveling off & limiting factors",
+    I6: "Repeated 3 trials & Mean calculation",
+    I7: "Controlled vs. coupled factors & fair-test design",
+    I8: "Light energy (ATP/NADPH) to glucose & biomass",
+    I9: "Value of photosynthesis & environmental carbon (LC 5)",
   };
 
   const FIDELITY_ITEMS = [
-    "F1. Shared orientation and research code privacy check completed",
+    "F1. Shared orientation and coded participant privacy check completed",
     "F2. Printed Student Activity Sheet (Appendix G) distributed to all students",
-    "F3. Physical Hydrilla / simulation setup verified at constant 26.0 °C and 0.2% NaHCO₃",
+    "F3. Simulation / station setup verified (0.2% NaHCO₃, 60 s timer, 26.0 °C starting bath with thermometer monitoring coupled light–warming / dark–night modes)",
     "F4. 60-second observation timing procedure explained clearly",
     "F5. Intervention/Comparison group condition and Pretest/Posttest AI lock strictly maintained without cross-contamination",
     "F6. Students completed Part 1 (Predict) and Part 2 (Plan) prior to data collection",
@@ -1984,9 +1984,9 @@
     I1: {
       title: "Why Plants Need Light",
       en: {
-        H: "Think of green chlorophyll like tiny solar panels inside the plant's leaves. When the lamp is switched off, do those solar panels have any energy coming in to split water apart?",
-        C: "Here's the simple idea: inside green plant cells, chlorophyll works like tiny solar panels. When light hits them, it gives them the kick of energy needed to snap water molecules apart—and that's what starts the whole food-making process!",
-        E: "Think of photosynthesis like a solar-powered kitchen! First, green chlorophyll acts like tiny solar panels inside the leaves. When lamp light hits those panels, it supplies the energy to snap water molecules apart—a step called photolysis, which literally means 'light splitting.' That releases oxygen bubbles you can see, while charging up energy for making glucose sugar. Without light, the solar panels shut off right away!",
+        H: "Think of green chlorophyll pigments in the thylakoid like tiny solar antennas passing light energy to Photosystem II. When the lamp is switched off, does Photosystem II get light energy to split water apart?",
+        C: "Here's the simple idea: chlorophyll pigments in chloroplast thylakoids absorb red and blue light and transfer excitation energy to Photosystem II, where the water-splitting complex splits water—releasing O₂ and helping generate ATP and NADPH for making glucose!",
+        E: "Think of photosynthesis like a solar-powered kitchen! Chlorophyll pigments in the chloroplast thylakoids act like light-harvesting antennas that absorb light and pass energy to Photosystem II and Photosystem I. At Photosystem II, water molecules are split (photolysis) to release the simulated oxygen bubbles you count while electron transport drives ATP and NADPH formation to build glucose in the Calvin cycle.",
       },
       fil: {
         H: "Isipin mong parang maliliit na solar panel ang green chlorophyll sa loob ng dahon. Kapag patay ang lamp, may enerhiya ba itong makukuha para hatiin ang tubig?",
@@ -2040,7 +2040,7 @@
       en: {
         H: "If everything else—the plant, water temperature, and baking soda water—stays identical when the lamp goes completely off, what does getting 0 bubbles in the dark prove?",
         C: "The Dark Control (0 lx) is our 'just-to-be-sure' baseline check! When the lamp shuts off and bubbles stop right away even though water and carbon dioxide are still there, it proves the bubbles in your lit runs really came from light-driven photosynthesis!",
-        E: "Every good science test needs a baseline comparison—that's what our Dark Control (0 lux) does! Here we keep the same Hydrilla shoot, the same 0.2% sodium bicarbonate solution, and the exact same 60-second timer, and ONLY turn off the light. Immediately, bubble production drops to 0 to 2 bubbles per minute! That proves those rising bubbles weren't just random fizzing from the water—they truly depend on light energy.",
+        E: "Every good science test needs a baseline comparison—that's what our Dark Control (0 lux, held at 26.0 °C) does! Here we keep the same Hydrilla shoot, the same 0.2% sodium bicarbonate solution, and the exact same 60-second timer, with light switched off (0 lx). Simulated bubble counts drop immediately to 0–1 bubbles per 60 s (and 0 in cold 18.5 °C Night mode), showing that the lit bubbles depend on light-driven photosynthesis while cellular respiration continues quietly.",
       },
       fil: {
         H: "Kung pareho pa rin ang halaman, tubig, at NaHCO₃ pero patay na ang lamp, ano ang pinapatunayan kung biglang maging halos zero ang bubbles?",
@@ -2092,9 +2092,9 @@
     I7: {
       title: "Understanding Your Experimental Variables (Fair Test)",
       en: {
-        H: "Suppose you moved the lamp farther AND made the water way colder at the same time—could you tell which one caused the bubbles to drop? Let's keep only ONE thing changing!",
-        C: "Here's an easy way to remember all three variables: Independent = what YOU change (lamp distance); Dependent = what YOU count (bubbles per 60s); Controlled/Constant = everything kept the same (plant, 0.2% sodium bicarbonate water, 60 seconds, and temperature tracking) so the test stays fair!",
-        E: "Let's break down the three variables super simply! First, the Independent Variable is the ONE knob you turn on purpose—how far the lamp is (10, 20, 30, 40 cm, or Dark). Second, the Dependent Variable is the outcome you measure—how many oxygen bubbles float up in 60 seconds, because it 'depends' on the light! Third, Controlled Variables are everything kept steady for a fair test: the exact same plant shoot, 0.2% sodium bicarbonate (which supplies steady carbon dioxide), and the 60-second timer. Keeping them fair lets us be 100% sure light caused the change!",
+        H: "Notice what stays fixed in our setup and what changes when you slide the lamp closer: lamp distance changes light strength AND slightly warms the water bath in the model—can you tell which constants stay fixed for a fair comparison?",
+        C: "In our simulation: Manipulated condition = lamp distance (light intensity + mild radiant warming from 26.0 °C baseline, or Night cooling); Dependent variable = simulated O₂ bubbles per 60 s; Controlled constants = same Hydrilla shoot, 0.2% NaHCO₃, white LED + heat filter, and 60-second timer!",
+        E: "Let's distinguish the variables cleanly! First, moving the lamp (10, 20, 30, 40 cm, or Dark) manipulates illuminance and, in this coupled model, also adds slight proximity warming (up to ~27.4 °C in 60 s at 10 cm, compared with 26.0 °C in Dark Control and 18.5 → 18.1 °C in Night mode). Second, the Dependent Variable is the simulated oxygen bubbles counted in 60 seconds. Third, Controlled Constants stay identical across runs: the same plant specimen, 0.2% NaHCO₃ dissolved CO₂ buffer, LED lamp with heat filter, and 60-second timer.",
       },
       fil: {
         H: "Isipin mong binago mo na ang distansya ng lamp, tapos pinalamig mo pa ang tubig nang sabay—malalaman mo pa ba kung alin ang nagpababa ng bubbles?",
@@ -2150,7 +2150,7 @@
     variables_all: {
       ideaCode: "I7",
       en: {
-        summary: "Let's make experimental variables super easy! Think of running an experiment like testing which shoe makes you run fastest. First, the Independent Variable is the ONE thing YOU change on purpose—in our lab, that's the lamp distance (10 cm, 20 cm, 30 cm, 40 cm, or Dark/Night). Second, the Dependent Variable is what you watch and measure because it depends on what you changed—here, that's how many oxygen bubbles come out in 60 seconds! Third, Constant (Controlled) Variables are everything you lock identical so the test is fair: the exact same Hydrilla shoot, 0.2% baking soda solution (NaHCO₃) for steady carbon dioxide, the 60-second timer, and controlled baseline temperature. Want me to explain any one of those three even more simply?",
+        summary: "Let's make experimental variables super clear in this coupled simulation! You manipulate the light condition (10–40 cm, Dark Control, or Night mode)—which changes illuminance and gently couples with water temperature (26.0 °C daytime start warming up to 27.4 °C over 60 s at 10 cm; 18.5 → 18.1 °C at Night). Your Dependent Variable is simulated oxygen bubbles in 60 seconds. Your Controlled Constants stay identical: same Hydrilla shoot, 0.2% NaHCO₃ dissolved CO₂ buffer, white LED + heat filter, and 60-second timer.",
         analogy: "Here's an easy everyday picture for variables: imagine baking cookies! If you want to test whether oven temperature changes crunchiness, the Independent Variable is the temperature knob YOU turn; the Dependent Variable is how crunchy the cookie turns out; and Controlled Variables are keeping the exact same dough recipe, tray, and baking time so nothing else tricks your result!"
       },
       fil: {
@@ -2179,7 +2179,7 @@
     constant_variable: {
       ideaCode: "I7",
       en: {
-        summary: "Controlled—or Constant—Variables are all the conditions we keep steady so nothing else sneaks in and messes up our data! Here we keep the same aquatic plant shoot, the same 0.2% sodium bicarbonate (NaHCO₃) solution supplying carbon dioxide, a stabilized 26.0 °C baseline water bath (with heat tracking), and the exact 60-second counting clock. Why? Because if you changed plant species AND light at once, you wouldn't know which one caused the bubbles to change!",
+        summary: "Controlled Constants are the conditions kept identical across runs: the same aquatic plant shoot, the same 0.2% sodium bicarbonate (NaHCO₃) dissolved CO₂ buffer, the white LED + heat filter lamp, and the 60-second clock. Note that water temperature starts at a 26.0 °C daytime baseline and shows mild lamp-distance warming in the model (up to 27.4 °C in 60 s at 10 cm), while cooling to 18.5 → 18.1 °C in Night mode—so the thermometer tracks those coupled light–temperature conditions rather than holding temperature strictly fixed!",
         analogy: "It's like two runners racing—both start at the exact same line with the same 60-second stopwatch so the race stays 100% fair!"
       }
     },
@@ -2201,7 +2201,7 @@
     temperature_enzymes: {
       ideaCode: "I7",
       en: {
-        summary: "Awesome observation about temperature! Inside every leaf, tiny helper proteins called enzymes—like RuBisCO—are the workers assembling carbon dioxide into sugar. Here's the trick: those workers are super sensitive to temperature! At Night in our simulation, the lamp turns OFF and the water cools to ~18.5 °C—cold water makes those helper enzymes sluggish and slow, PLUS 0 light means 0 oxygen bubbles! During Day mode, gentle warmth from the lamp (~26.0–28.6 °C inside the 0.2% NaHCO₃ bath) keeps enzymes active and energetic, while the thermometer & water bath prevent overheating so light intensity stays the true star variable.",
+        summary: "Awesome observation about temperature! Inside every leaf, helper enzymes like RuBisCO assemble CO₂ into glucose and respond to temperature. In our simulation, light and temperature are coupled: Night mode turns the lamp OFF and cools water (18.5 → 18.1 °C), slowing enzymes with 0 light and 0 simulated bubbles, while Day runs start at 26.0 °C and warm mildly with lamp proximity (up to 27.4 °C in 60 s / 28.6 °C equilibrium at 10 cm), keeping enzymes active alongside high illuminance!",
         analogy: "Imagine your fingers trying to button a shirt in freezing cold water versus comfortable warm room temperature—helper enzymes work smoothly in mild warmth (~26–28 °C) and slow way down in chilly Night water (~18.5 °C)!"
       },
       fil: {
@@ -2474,7 +2474,7 @@
     bubble_counting_validity: {
       ideaCode: "I2",
       angles: [
-        "Counting bubbles works because photosynthesis produces oxygen (O₂) as a steady waste product inside submerged stems. By sealing a 60-second clock, steady water temperature, and identical plant size, faster O₂ bubbling directly tracks a faster photosynthesis rate!",
+        "Counting bubbles works because photosynthesis produces oxygen (O₂) as a by-product released from Photosystem II water splitting. With a fixed 60-second clock, constant 0.2% NaHCO₃, and identical specimen geometry, simulated bubble rates track the coupled light and mild warming response across lamp distances.",
         "Scientists still use 3 trials per condition and check Water Hyacinth separately because bubble size can vary slightly and floating leaves vent gas straight into air instead of underwater!",
       ],
     },
@@ -2482,8 +2482,8 @@
 
   const TOPIC_EXTRA_ANGLES = {
     variables_all: [
-      "Think about tuning a guitar string: the Independent Variable is WHICH fret you press (lamp distance you choose); the Dependent Variable is the note that rings out (bubble count); and Constant Variables make sure nobody bumped the tuning pegs mid-song (same plant, 0.2% NaHCO₃, 60s timer, steady baseline temp)!",
-      "Quick lab check: in your simulation right now, you pick the lamp distance (10 to 40 cm or Dark) FIRST—that makes it Independent. You count the bubbles AFTERWARD—that's Dependent. Everything else locked identical so light alone gets tested is Controlled!",
+      "Think about tuning a guitar string: you manipulate the lamp condition (lamp distance/light with coupled mild warming), measure the simulated bubble count (Dependent Variable), and keep the same Hydrilla shoot, 0.2% NaHCO₃ buffer, white LED + heat filter, and 60s timer identical (Controlled Constants)!",
+      "Quick lab check: in your simulation right now, you pick the light condition (10 to 40 cm or Dark) FIRST—which manipulates illuminance along with mild radiant warming from the 26.0 °C baseline. You count the simulated bubbles AFTERWARD—that's Dependent. Everything else kept identical (plant specimen, 0.2% NaHCO₃, heat-filtered LED lamp, 60s clock) stays Controlled!",
     ],
     chlorophyll_green: [
       "Here's the twist most people miss: plants actually use RED and BLUE wavelengths best and practically bounce GREEN light back out like a mirror! That's why shining a pure green spotlight onto Hydrilla would actually starve the leaf and crash bubble counts!",
@@ -2555,7 +2555,7 @@
     }
 
     if (/\b(who\s+made|who\s+built|who\s+created|creators?|researchers?|thesis|msu-?iit)\b/i.test(low)) {
-      return "I'm BioVoice—made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, advised by Prof. Vanjoreeh Madale) for an undergraduate Biology education thesis! I help senior high school learners at Iligan City National High School explore Cell Metabolism and photosynthesis.";
+      return "I'm BioVoice—made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, advised by Prof. Vanjoreeh Madale) for an undergraduate Biology education thesis! I help Grade 12 senior high school learners at Iligan City National High School explore Cell Metabolism and photosynthesis.";
     }
 
     if (/\b(how\s+do\s+you\s+work|how\s+do\s+you\s+think|are\s+you\s+an?\s+ai|real\s+ai|gemini|what\s+model)\b/i.test(low)) {
@@ -2571,7 +2571,7 @@
 
     // Default rich self-introduction (varies across visits)
     if (visit === 1) {
-      return `Hey—I'm BioVoice, speaking with my Nova personality! I'm your interactive senior high school biology companion (made by MSU–IIT students under BSEd Biology, DSME): smart enough to chat about everyday topics or science trivia you throw at me, while staying anchored to helping you master photosynthesis, variables, and your live ${snapshot.selectedPlant} experiment (currently at ${distLabel}, ${snapshot.liveWaterTemp} °C). Ask me something tricky—let's see what you're curious about!`;
+      return `Hey—I'm BioVoice, speaking with my Nova personality! I'm your interactive senior high school biology companion (made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education): smart enough to chat about everyday topics or science trivia you throw at me, while staying anchored to helping you master photosynthesis, variables, and your live ${snapshot.selectedPlant} experiment (currently at ${distLabel}, ${snapshot.liveWaterTemp} °C). Ask me something tricky—let's see what you're curious about!`;
     }
     return `Still me—BioVoice! Think of me as your voice-first lab coach for senior high school Biology. Unlike a static textbook, I read your live ${snapshot.selectedPlant} beaker (${snapshot.dayNightMode}, ${snapshot.liveWaterTemp} °C), walk through variables in everyday words, test 'what-if' ideas with you, and look up real-world facts on the fly! What would you like to throw at me next?`;
   }
@@ -3380,12 +3380,12 @@
     }
 
     const distLabel = snapshot.selectedDistance === "dark" ? "Dark Control" : `${snapshot.selectedDistance} cm`;
-    const offlineBridges = {
-      en: `Ooh, you stumped my offline memory on "${topic || rawQuestion}" right this second! Once connected to the web (or when Gemini is enabled in Researcher Console), I can look up virtually any topic live. Meanwhile, let's explore photosynthesis together—want to run a 'what-if' experiment on ${snapshot.selectedPlant} at ${distLabel} or unpack how chloroplasts turn light into food?`,
-      fil: `Magandang tanong iyan tungkol sa "${topic || rawQuestion}"! Hindi ko pa maabot ang live web search ngayon, pero habang nasa lab tayo, itanong mo kahit ano tungkol sa photosynthesis, 'what-if' scenarios, o variables ng ${snapshot.selectedPlant} sa ${distLabel}!`,
-      ceb: `Nindot unta nang pangutanaha bahin sa "${topic || rawQuestion}"! Dili pa makakonek ang live search karon dayon, busa samtang naa ta sa lab—sulayi kog pangutana og 'what-if' bahin sa ${snapshot.selectedPlant} sa ${distLabel} o pasabton nato ang photosynthesis sa sayon nga paagi!`,
+    const uncertainBridges = {
+      en: `I'm not sure about "${topic || rawQuestion}" right now—please double-check with your Biology teacher or a reliable reference source. Whenever you're ready, let's continue exploring photosynthesis in your ${snapshot.selectedPlant} setup at ${distLabel} (${snapshot.currentStep})!`,
+      fil: `Hindi ako sigurado sa sagot tungkol sa "${topic || rawQuestion}" sa ngayon—pakisuyo na itanong o i-check ito sa iyong Biology teacher o mapagkakatiwalaang sanggunian. Pagkatapos, ituloy natin ang pag-aaral ng photosynthesis sa iyong ${snapshot.selectedPlant} setup sa ${distLabel} (${snapshot.currentStep})!`,
+      ceb: `Dili ko sigurado sa eksaktong tubag bahin sa "${topic || rawQuestion}" karon—palihog pangutana o i-check kini sa imong Biology teacher o kasaligan nga reperensya. Human niini, magpadayon ta sa imong photosynthesis activity sa ${snapshot.selectedPlant} sa ${distLabel} (${snapshot.currentStep})!`,
     };
-    return offlineBridges[langKey] || offlineBridges.en;
+    return uncertainBridges[langKey] || uncertainBridges.en;
   }
 
   function buildSimulationContextAddendum(langKey) {
@@ -3846,6 +3846,10 @@
   }
 
   async function recordAppendixILog(payload) {
+    payload = Object.assign({}, payload, {
+      studentRequestSummary: cleanMathNotation(payload.studentRequestSummary),
+      bioVoiceResponseSummary: cleanMathNotation(payload.bioVoiceResponseSummary),
+    });
     try {
       const res = await fetch(resolveApiUrl("/api/logs"), {
         method: "POST",
@@ -4557,6 +4561,8 @@
               consentVerified: consent,
               assentVerified: consent,
               notes,
+              adminOverride: true,
+              reason: "Researcher/Admin updated assignment",
             }),
           });
           const data = await res.json();
@@ -4581,6 +4587,62 @@
     return showSynth
       ? state.dashboardData.syntheticLogs || []
       : state.dashboardData.realLogs || [];
+  }
+
+  // Converts stray LaTeX such as $\text{H}_2\text{O}$ into readable text (H₂O).
+  function cleanMathNotation(text) {
+    let s = String(text == null ? "" : text);
+    if (!/[\\$]|_\{/.test(s)) return s;
+    const SUB = "₀₁₂₃₄₅₆₇₈₉₊₋";
+    const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻";
+    const map = (str, table) =>
+      str.replace(/[0-9+-]/g, (ch) => table["0123456789+-".indexOf(ch)]);
+    s = s.replace(/\\(?:text|mathrm|mathbf|textbf)\{([^{}]*)\}/g, "$1");
+    s = s.replace(/\\rightarrow|\\to\b/g, "→").replace(/\\times/g, "×");
+    s = s.replace(/\\(?:,|;|!|quad|qquad)/g, " ");
+    s = s.replace(/_\{([0-9+-]+)\}|_([0-9])/g, (m, a, b) => map(a || b, SUB));
+    s = s.replace(/\^\{([0-9+-]+)\}|\^([0-9])/g, (m, a, b) => map(a || b, SUP));
+    s = s.replace(/\$([^$]*)\$/g, "$1").replace(/\$/g, "");
+    return s.replace(/[ \t]{2,}/g, " ");
+  }
+
+  async function deleteInteractionLog(logId) {
+    const isSynthetic = $("toggle-synthetic-logs") && $("toggle-synthetic-logs").checked;
+    if (!window.confirm(`Permanently delete interaction record ${logId}? This cannot be undone.`)) return;
+    const dropLocal = () => {
+      const key = isSynthetic ? "syntheticLogs" : "realLogs";
+      state.dashboardData[key] = (state.dashboardData[key] || []).filter((x) => x.interactionId !== logId);
+      try {
+        const offline = JSON.parse(localStorage.getItem("biovoice_offline_logs") || "[]");
+        localStorage.setItem(
+          "biovoice_offline_logs",
+          JSON.stringify(offline.filter((x) => x.interactionId !== logId))
+        );
+      } catch (_) {}
+      renderDashboardUI();
+    };
+    if (state.staffToken === "static-admin-token") {
+      dropLocal();
+      return;
+    }
+    try {
+      const res = await fetch(resolveApiUrl("/api/logs"), {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${state.staffToken}`,
+        },
+        body: JSON.stringify({ interactionId: logId, isSynthetic }),
+      });
+      if (res.ok) {
+        await loadResearcherDashboard();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Could not delete the interaction record.");
+      }
+    } catch (_) {
+      dropLocal();
+    }
   }
 
   function renderInteractionLogsTable() {
@@ -4621,7 +4683,7 @@
           <td><strong>${r.requestType}</strong></td>
           <td><span class="status-pill assigned">${r.ideaCode}</span></td>
           <td>${r.inputMode || "typed"} · ${r.language || "en-PH"}</td>
-          <td>${(r.exchangeSummary || "").slice(0, 140)}</td>
+          <td>${cleanMathNotation(r.exchangeSummary || "").slice(0, 140)}</td>
           <td>${r.hintFirst || "Yes"}</td>
           <td>${r.checkedWithSheetOrTeacher || "Pending"}</td>
           <td>${r.accuracyAndScope || "Pending researcher review"}</td>
@@ -4629,11 +4691,18 @@
             <button type="button" class="mini-btn review-log-btn" data-log-id="${r.interactionId}">
               Review
             </button>
+            <button type="button" class="mini-btn delete-log-btn" data-log-id="${r.interactionId}" style="margin-top:0.3rem;color:#b3261e;border-color:#b3261e;">
+              Delete
+            </button>
           </td>
         </tr>
       `
       )
       .join("");
+
+    tbody.querySelectorAll(".delete-log-btn").forEach((btn) => {
+      btn.addEventListener("click", () => deleteInteractionLog(btn.getAttribute("data-log-id")));
+    });
 
     tbody.querySelectorAll(".review-log-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4642,7 +4711,7 @@
         if (!rec) return;
         if ($("review-log-id")) $("review-log-id").value = rec.interactionId;
         if ($("review-exchange-preview")) {
-          $("review-exchange-preview").textContent = rec.exchangeSummary || "";
+          $("review-exchange-preview").textContent = cleanMathNotation(rec.exchangeSummary || "");
         }
         if ($("review-sp-select")) $("review-sp-select").value = rec.supportPoint || "SP1";
         if ($("review-type-select")) $("review-type-select").value = rec.requestType || "H";
@@ -4930,12 +4999,12 @@
   // --- Cellular Level Exploration: Clickable Structure Explanations ---
   const MICRO_STRUCTURE_DATA = {
     thylakoid: {
-      title: "Thylakoid Grana — The Solar Panels That Split Water",
-      body: "Think of the stacked green discs like tiny solar panels. What variables act here? Light Intensity (Lamp Distance) is the Independent Variable: moving the Day lamp closer (10 cm = 2,500 lx) sends more light energy into chlorophyll, splitting more water (H₂O) into Oxygen (O₂) bubbles—our Dependent Variable. At Night (Lamp OFF, 0 lx), the solar panels shut off and O₂ splitting stops immediately."
+      title: "Thylakoid Grana — Light Absorption & Photosystem II Water Splitting",
+      body: "Inside chloroplasts, chlorophyll pigments in stacked thylakoid membranes absorb light energy and transfer excitation energy to Photosystem II and Photosystem I. At the Photosystem II water-splitting complex, water (H₂O) is oxidized (photolysis) to release O₂ bubbles while electron transport drives ATP and NADPH synthesis. In the coupled model, closer Day lamp distances increase lux and gently warm the water (up to 27.4 °C in 60 s at 10 cm); at Night (Lamp OFF, 0 lx), water cools (18.5 → 18.1 °C) and photosynthetic O₂ stops."
     },
     stroma: {
       title: "Stroma Fluid — The Sugar Kitchen & Active Enzymes",
-      body: "Picture the clear fluid around the discs as the leaf's sugar kitchen, where active enzymes assemble CO₂ into glucose. Two Controlled Variables work together here: dissolved CO₂ from 0.2% NaHCO₃ provides the carbon ingredient, while Water Temperature controls kitchen speed—warm Day lamp water (~26.0–28.6 °C) keeps enzymes active and steady, whereas cold Night water (~18.5 °C) slows them down."
+      body: "Inside the stroma fluid around the thylakoids, Calvin-cycle enzymes assemble CO₂ into glucose. Here, dissolved CO₂ (0.2% NaHCO₃) stays constant while Water Temperature is coupled to the light condition: daytime lamp runs start at 26.0 °C and warm slightly (up to 27.4 °C in 60 s at 10 cm, 28.6 °C eq), keeping enzymes active, whereas Night cooling (18.5 → 18.1 °C) slows enzyme activity."
     },
     photons: {
       title: "Light Photons & Chlorophyll — The Green Light Catchers",
@@ -4972,7 +5041,7 @@
     if (whiteBtn) whiteBtn.classList.toggle("is-active", !isGreen);
     if (resEl) {
       resEl.innerHTML = isGreen
-        ? "<strong>Green Center:</strong> Contains abundant chlorophyll inside chloroplasts &rarr; Captures light energy &rarr; Splits water &rarr; High glucose synthesis (turns dark blue-black in starch test)."
+        ? "<strong>Green Center:</strong> Contains chlorophyll inside chloroplasts &rarr; Absorbs light &amp; transfers energy to Photosystem II &rarr; Water splits in PSII (releasing O₂) &amp; ATP/NADPH drive Calvin cycle glucose synthesis (stored as starch)."
         : "<strong>White Edge (No Chlorophyll):</strong> Lacks chlorophyll inside plastids &rarr; Cannot absorb light photons even under bright light &rarr; Photolysis and starch synthesis do not occur (remains yellow-brown in iodine test).";
     }
   }
@@ -5085,31 +5154,31 @@
       ["C", "1", { A: "M2", B: "M2", C: "OK", D: "M3" }, { 1: "OK", 2: "M2", 3: "M2", 4: "M3" }],
       ["D", "2", { A: "M2", B: "M2", C: "M4", D: "OK" }, { 1: "M2", 2: "OK", 3: "M2", 4: "M4" }],
       ["B", "4", { A: "M8", B: "OK", C: "M8", D: "M1" }, { 1: "M8", 2: "M8", 3: "M1", 4: "OK" }],
-      ["A", "1", { A: "OK", B: "M9", C: "M2", D: "M9" }, { 1: "OK", 2: "M9", 3: "M2", 4: "M9" }],
+      ["A", "1", { A: "OK", B: "M9", C: "M2", D: "M3" }, { 1: "OK", 2: "M9", 3: "M2", 4: "M3" }],
     ],
   };
 
   const MISCONCEPTION_NAMES = {
-    M1: "Root uptake / soil carbon / water-as-food",
-    M2: "Gas-exchange reversal / light-free photosynthesis / respiration confusion",
-    M3: "Bubble = CO₂, air, heat, or water vapor / inverse distance error",
-    M4: "Intensity = warmth instead of photon flux",
-    M5: "Light-saturation plateau / photoinhibition ignored",
-    M6: "Autotroph-as-animal / mineral consumer",
-    M7: "Uncontrolled variable / single-trial / averaging flaw",
-    M8: "Mass balance / ATP vs. glucose / dark-reaction energy error",
-    M9: "Carbon-sink / global carbon evaluation misconception",
+    M1: "Plants get their food or body mass from the soil.",
+    M2: "Photosynthesis is confused with respiration or gas exchange (e.g., plants respire only at night; plants only photosynthesize; oxygen is needed to build food).",
+    M3: "Light or energy is treated as matter or as food (e.g., sunlight is the food; light is stored as such; energy is created).",
+    M4: "The oxygen released by plants comes from carbon dioxide.",
+    M5: "Chlorophyll and chloroplasts are misunderstood (e.g., chlorophyll is only a color; chlorophyll alone makes or stores the food; chlorophyll works only when it is hot).",
+    M6: "Water is not a raw material of photosynthesis (it only keeps the plant firm).",
+    M7: "The light-independent (\"dark\") reactions occur only at night or do not depend on the light-dependent stage.",
+    M8: "Rate misconception: light alone determines the rate or more light always increases the rate even when another factor is limiting.",
+    M9: "Photosynthesis is assumed to permanently remove all absorbed atmospheric CO₂; carbon return through respiration, decomposition, fire, and land-use change is ignored.",
   };
 
   const scorerFBatches = { A: null, B: null };
 
   function classifyTable4Proficiency(score15) {
     const pct = (score15 / 15) * 100;
-    if (pct >= 85) return { band: "Very High (85–100%)", color: "#065f46" };
-    if (pct >= 70) return { band: "High (70–84%)", color: "#047857" };
-    if (pct >= 50) return { band: "Moderate (50–69%)", color: "#b45309" };
-    if (pct >= 30) return { band: "Low (30–49%)", color: "#c2410c" };
-    return { band: "Very Low (0–29%)", color: "#b91c1c" };
+    if (pct >= 85) return { band: "Very High / Proficient (85.00%–100.00%)", color: "#065f46" };
+    if (pct >= 70) return { band: "High / Approaching Proficiency (70.00%–84.99%)", color: "#047857" };
+    if (pct >= 50) return { band: "Moderate / Developing (50.00%–69.99%)", color: "#b45309" };
+    if (pct >= 30) return { band: "Low / Beginning (30.00%–49.99%)", color: "#c2410c" };
+    return { band: "Very Low / Needs Remediation (0.00%–29.99%)", color: "#b91c1c" };
   }
 
   function classifyTable5Perception(mean) {
@@ -5171,15 +5240,13 @@
           const m2 = map2[ans2] || "M0";
           if (ans1 === key1 || ans2 === key2) {
             partial += 1;
-            const errCode = ans1 !== key1 ? m1 : m2;
-            if (miscCounts[errCode] !== undefined) studentMisc.add(errCode);
-          } else if (m1 === m2 && miscCounts[m1] !== undefined) {
+            // Operational scoring rule: either tier correct -> Partial knowledge; no misconception coded
+          } else if (m1 !== "M0" && m1 === m2 && miscCounts[m1] !== undefined) {
             pairedMisc += 1;
             studentMisc.add(m1);
           } else {
             lackKnowledge += 1;
-            if (miscCounts[m1] !== undefined) studentMisc.add(m1);
-            if (miscCounts[m2] !== undefined) studentMisc.add(m2);
+            // Operational scoring rule: both wrong with mismatched or M0 codes -> Lack of knowledge / inconsistent response
           }
         }
       }
@@ -5320,10 +5387,11 @@
           <strong>Mean Score:</strong> ${primary.meanScore.toFixed(2)} / 15 (${primary.meanPct.toFixed(1)}%) &nbsp;|&nbsp;
           <strong>Table 4 Proficiency:</strong> <span class="badge" style="background:${primary.meanProf.color};color:#fff;">${primary.meanProf.band}</span>
         </div>
+        <div style="margin-top:8px;"><strong>Operational Scoring Rule (adapted from Haslam &amp; Treagust, 1987):</strong> Misconceptions M1–M9 are counted <em>only</em> when both tiers are wrong and carry the same code (both-wrong mismatched codes &rarr; Lack of knowledge / inconsistent response [LK]; partial tier correct [PK] &rarr; 0 misconceptions added).</div>
         <div style="margin-top:8px;"><strong>Misconception Flags (&ge; 20% Threshold, H₀₂):</strong><br/>${miscHtml}</div>
         ${hakeHtml}
         <table class="data-table" style="margin-top:10px;background:#fff;">
-          <thead><tr><th>Code</th><th>Score</th><th>Table 4 Band</th><th>Tier Breakdown</th><th>M1–M9 Detected</th></tr></thead>
+          <thead><tr><th>Code</th><th>Score</th><th>Table 4 Band</th><th>Tier Breakdown</th><th>M1–M9 (Matched Both-Wrong)</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>`;
@@ -5409,12 +5477,12 @@
   function loadSampleICVIData() {
     if ($("scorer-b-input")) {
       $("scorer-b-input").value = [
-        "1. Alignment with DepEd Senior High School Photosynthesis & Cellular Respiration: 4, 4, 4, 4, 4",
-        "2. Scientific Accuracy of Two-Tier Pretest (Form A) & Posttest (Form B): 4, 4, 3, 4, 4",
-        "3. Parallel Equivalence & Misconception Distractor Mapping (M1–M9): 4, 3, 4, 4, 4",
-        "4. BioVoice Hint-First Prompt Guide (H -> C -> E) Pedagogical Scaffolding: 4, 4, 4, 3, 4",
-        "5. Language Clarity Across English, Filipino, and Cebuano (R10): 3, 4, 4, 4, 3",
-        "6. Activity Sheet (Appendix G) Predict-Plan-Investigate-Analyze Alignment: 4, 4, 4, 4, 4",
+        "1. Appendix G Student Activity Sheet (Coupled Model & SP1–SP6 Mapping): 4, 4, 4, 4, 4",
+        "2. Appendix H BioVoice Website & AI Prompt Guide (Answer-and-Return & R2): 4, 4, 4, 3, 4",
+        "3. Appendix G-2 Language Clarity Across English, Filipino, and Cebuano (R10): 3, 4, 4, 4, 3",
+        "4. Appendix K-1 Student Perception Questionnaire (Items 1–25 & Part C): 4, 4, 4, 4, 4",
+        "5. Appendix K-2 Facilitating Biology Teacher Perception Questionnaire (RQ4): 4, 4, 4, 4, 4",
+        "6. Appendix B Simulation Alignment (Hydrilla, 0.2% NaHCO3, Coupled Temp): 4, 4, 4, 4, 4",
       ].join("\n");
     }
   }
@@ -5438,17 +5506,17 @@
         if (!ratings.length) return null;
         const agreeing = ratings.filter((r) => r >= 3).length;
         const icvi = agreeing / ratings.length;
+        const lynnRequired = ratings.length <= 5 ? 1.0 : 0.78;
+        const ok = icvi >= lynnRequired;
         const status =
           ratings.length <= 5
             ? icvi >= 1.0
-              ? "Valid (≥1.00 for 3–5 experts)"
-              : icvi >= 0.78
-              ? "Review (<1.00 for ≤5 experts; ≥0.78 if ≥6)"
-              : "Revise (<0.78)"
+              ? "Valid (I-CVI = 1.00; Lynn, 1986 for ≤ 5 experts)"
+              : "Revise (< 1.00; Lynn, 1986 unanimous rule for ≤ 5 experts)"
             : icvi >= 0.78
-            ? "Retain (≥0.78 Polit & Beck)"
-            : "Revise (<0.78)";
-        return { label, nExperts: ratings.length, agreeing, icvi, status, ok: icvi >= 0.78 };
+            ? "Valid (≥ 0.78; Lynn, 1986 for ≥ 6 experts)"
+            : "Revise (< 0.78; Lynn, 1986)";
+        return { label, nExperts: ratings.length, agreeing, icvi, status, ok };
       })
       .filter(Boolean);
 
@@ -5460,6 +5528,7 @@
     }
 
     const scviAve = parsedItems.reduce((a, it) => a + it.icvi, 0) / parsedItems.length;
+    const scviUa = parsedItems.filter((it) => it.icvi >= 1.0 - 1e-9).length / parsedItems.length;
     const scviOk = scviAve >= 0.9;
 
     resultEl.hidden = false;
@@ -5467,10 +5536,11 @@
       <div style="background:${scviOk ? "#ecfdf5" : "#fffbeb"};border:1px solid ${scviOk ? "#10b981" : "#f59e0b"};border-radius:8px;padding:12px;margin-top:10px;">
         <div>
           <strong>Items Evaluated:</strong> ${parsedItems.length} &nbsp;|&nbsp;
-          <strong>S-CVI/Ave:</strong> ${scviAve.toFixed(3)} &nbsp;|&nbsp;
-          <strong>Polit &amp; Beck (2006) Criterion (I-CVI &ge; 0.78, S-CVI/Ave &ge; 0.90):</strong>
-          ${scviOk ? "<span style='color:#065f46;font-weight:700;'>✓ Meets ≥ 0.90 Criterion</span>" : "<span style='color:#b45309;font-weight:700;'>Below 0.90 S-CVI/Ave Target</span>"}
+          <strong>S-CVI/Ave:</strong> ${scviAve.toFixed(3)} (&ge; 0.90 target; Polit &amp; Beck, 2006) &nbsp;|&nbsp;
+          <strong>S-CVI/UA:</strong> ${scviUa.toFixed(3)} (&ge; 0.80 reference) &nbsp;|&nbsp;
+          ${scviOk ? "<span style='color:#065f46;font-weight:700;'>✓ Meets S-CVI/Ave ≥ 0.90</span>" : "<span style='color:#b45309;font-weight:700;'>Below 0.90 S-CVI/Ave Target</span>"}
         </div>
+        <p style="margin:6px 0 0;font-size:0.8rem;color:#334155;"><em>Scope note: Researcher-adapted Pretest Form A and Posttest Form B are excluded from CVI calculations per the study delimitation plan and undergo Appendix C/F blueprint alignment and pilot KR-20 reliability testing instead.</em></p>
         <table class="data-table" style="margin-top:10px;background:#fff;">
           <thead><tr><th>Item / Criterion</th><th>Experts Agree (3–4)</th><th>I-CVI</th><th>Interpretation</th></tr></thead>
           <tbody>

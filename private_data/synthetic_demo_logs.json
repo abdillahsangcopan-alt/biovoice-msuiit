@@ -45,13 +45,13 @@
       "supportPoint": "SP2",
       "requestType": "C",
       "actualResponseType": "C",
-      "ideaCode": "I8",
-      "topicTitle": "Procedure, variables, or data",
+      "ideaCode": "I7",
+      "topicTitle": "Controlled vs. coupled factors & fair-test design",
       "inputMode": "typed",
       "language": "en-PH",
       "studentRequestSummary": "Asked for clarification on the difference between independent and dependent variables in the lamp setup.",
-      "bioVoiceResponseSummary": "Clarified that lamp distance (proxy for relative light intensity) is changed (independent) and bubbles/min is measured (dependent).",
-      "exchangeSummary": "Student request summary: Asked to clarify independent vs. dependent variables. | BioVoice response summary: Defined lamp distance as independent variable and bubble count per minute as dependent variable.",
+      "bioVoiceResponseSummary": "Clarified that lamp distance (with coupled mild warming) is manipulated and simulated bubbles/60s is measured, while 0.2% NaHCO3, shoot size, and timer remain constant.",
+      "exchangeSummary": "Student request summary: Asked to clarify manipulated vs. dependent variables and constants. | BioVoice response summary: Explained manipulated light/coupled warming vs. dependent simulated bubble count and controlled constants.",
       "hintFirst": "Yes",
       "checkedWithSheetOrTeacher": "Yes — asked teacher",
       "accuracyAndScope": "Y",
@@ -59,7 +59,7 @@
       "rawOriginalRecord": {
         "supportPoint": "SP2",
         "requestType": "C",
-        "ideaCode": "I8",
+        "ideaCode": "I7",
         "accuracyAndScope": "Pending researcher review"
       },
       "auditTrail": [
@@ -85,13 +85,13 @@
       "supportPoint": "SP3",
       "requestType": "H",
       "actualResponseType": "H",
-      "ideaCode": "I1",
-      "topicTitle": "Where released oxygen comes from",
+      "ideaCode": "I2",
+      "topicTitle": "Bubble count as O₂ rate & water photolysis",
       "inputMode": "voice",
       "language": "fil-PH",
       "studentRequestSummary": "Asked in Filipino whether the oxygen bubbles come from carbon dioxide or water.",
-      "bioVoiceResponseSummary": "Provided a Filipino guiding question asking which molecule is split during the light-dependent stage.",
-      "exchangeSummary": "Student request summary: Asked about source of oxygen bubbles in Hydrilla. | BioVoice response summary: Prompted student to consider water splitting (photolysis) in light reactions.",
+      "bioVoiceResponseSummary": "Provided a Filipino guiding question asking which molecule is split at Photosystem II during the light-dependent stage.",
+      "exchangeSummary": "Student request summary: Asked about source of oxygen bubbles in Hydrilla. | BioVoice response summary: Prompted student to consider Photosystem II water splitting (photolysis) in light reactions.",
       "hintFirst": "Yes",
       "checkedWithSheetOrTeacher": "Yes — tried it out",
       "accuracyAndScope": "Pending researcher review",
@@ -99,7 +99,7 @@
       "rawOriginalRecord": {
         "supportPoint": "SP3",
         "requestType": "H",
-        "ideaCode": "I1",
+        "ideaCode": "I2",
         "accuracyAndScope": "Pending researcher review"
       },
       "auditTrail": []
@@ -116,13 +116,13 @@
       "supportPoint": "SP4",
       "requestType": "E",
       "actualResponseType": "E",
-      "ideaCode": "I7",
-      "topicTitle": "Limiting factors and photosynthesis rate",
+      "ideaCode": "I5",
+      "topicTitle": "High-light leveling off & limiting factors",
       "inputMode": "voice",
       "language": "ceb-PH",
       "studentRequestSummary": "Shared observation that bubbles increased closer to the lamp and asked why the rate levels off.",
-      "bioVoiceResponseSummary": "Explained in Cebuano (with English science terms) how carbon dioxide or temperature becomes a limiting factor when light is plentiful.",
-      "exchangeSummary": "Student request summary: Shared trial pattern and asked about rate plateau. | BioVoice response summary: Explained limiting factors (carbon dioxide, temperature) and asked student to restate in own words.",
+      "bioVoiceResponseSummary": "Explained in Cebuano (with English science terms) how carbon dioxide or enzyme speed limits the rate at high light saturation.",
+      "exchangeSummary": "Student request summary: Shared trial pattern and asked about rate plateau. | BioVoice response summary: Explained limiting factors (carbon dioxide, enzyme capacity) and asked student to restate in own words.",
       "hintFirst": "Yes",
       "checkedWithSheetOrTeacher": "Yes — checked sheet",
       "accuracyAndScope": "Y",
@@ -130,7 +130,7 @@
       "rawOriginalRecord": {
         "supportPoint": "SP4",
         "requestType": "E",
-        "ideaCode": "I7",
+        "ideaCode": "I5",
         "accuracyAndScope": "Pending researcher review"
       },
       "auditTrail": []
@@ -147,8 +147,8 @@
       "supportPoint": "SP5",
       "requestType": "H",
       "actualResponseType": "H",
-      "ideaCode": "I6",
-      "topicTitle": "Photosynthesis and respiration",
+      "ideaCode": "I4",
+      "topicTitle": "Dark Control (0 lx) & cellular respiration",
       "inputMode": "voice",
       "language": "en-PH",
       "studentRequestSummary": "Asked if the plant stops respiring when placed in the dark covered condition.",
@@ -161,7 +161,7 @@
       "rawOriginalRecord": {
         "supportPoint": "SP5",
         "requestType": "H",
-        "ideaCode": "I6",
+        "ideaCode": "I4",
         "accuracyAndScope": "Pending researcher review"
       },
       "auditTrail": []

@@ -148,6 +148,26 @@ def call_gemini_generate(api_key, preferred_model, sys_prompt, contents, timeout
     return "", preferred_model, last_err
 
 
+_SUB_DIGITS = str.maketrans("0123456789+-", "₀₁₂₃₄₅₆₇₈₉₊₋")
+_SUP_DIGITS = str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")
+
+
+def clean_math_text(text):
+    """Convert stray LaTeX (e.g. $\\text{H}_2\\text{O}$) into readable text (H₂O)."""
+    s = str(text or "")
+    if "\\" not in s and "$" not in s and "_{" not in s:
+        return s
+    s = re.sub(r"\\(?:text|mathrm|mathbf|textbf)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\\rightarrow|\\to\b", "→", s)
+    s = re.sub(r"\\times", "×", s)
+    s = re.sub(r"\\(?:,|;|!|quad|qquad)", " ", s)
+    s = re.sub(r"_\{([0-9+-]+)\}|_([0-9])", lambda m: (m.group(1) or m.group(2)).translate(_SUB_DIGITS), s)
+    s = re.sub(r"\^\{([0-9+-]+)\}|\^([0-9])", lambda m: (m.group(1) or m.group(2)).translate(_SUP_DIGITS), s)
+    s = re.sub(r"\$([^$]*)\$", r"\1", s)
+    s = s.replace("$", "")
+    return re.sub(r"[ \t]{2,}", " ", s)
+
+
 def now_iso():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(
         timespec="seconds"
@@ -410,7 +430,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
     def do_OPTIONS(self):
@@ -580,6 +600,30 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             return self.handle_researcher_ai_config(user, body)
 
         return self.send_json(404, {"error": "Endpoint not found."})
+
+    def do_DELETE(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path != "/api/logs":
+            return self.send_json(404, {"error": "Endpoint not found."})
+        length = int(self.headers.get("Content-Length", "0"))
+        raw_body = self.rfile.read(length) if length > 0 else b"{}"
+        try:
+            body = json.loads(raw_body.decode("utf-8"))
+        except Exception:
+            body = {}
+        user = self.get_auth_user()
+        if not user or user.get("role") != "Researcher/Admin":
+            return self.send_json(403, {"error": "Researcher/Admin role required to delete interaction records."})
+        interaction_id = str(body.get("interactionId", "")).strip()
+        target_file = SYNTHETIC_LOGS_FILE if bool(body.get("isSynthetic", False)) else LOGS_FILE
+        logs_data = read_json(target_file, {"records": []})
+        records = logs_data.get("records", [])
+        kept = [r for r in records if r.get("interactionId") != interaction_id]
+        if len(kept) == len(records):
+            return self.send_json(404, {"error": "Interaction record not found."})
+        logs_data["records"] = kept
+        write_json(target_file, logs_data)
+        return self.send_json(200, {"deleted": True, "interactionId": interaction_id})
 
     def do_PATCH(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -855,11 +899,11 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             sys_prompt = (
                 "You are BioVoice—a brilliant, self-aware, warm, lively Senior High School Biology AI companion speaking with the charismatic, natural, expressive voice personality of Nova. "
                 "Your core mission is making photosynthesis concepts AND experimental variables crystal clear, simple, relatable, and exciting for senior high school learners investigating Hydrilla verticillata in 0.2% NaHCO3—while staying smart enough to answer anything they ask! "
-                "0) SELF-AWARENESS & ANTI-REPETITION: If asked who/what you are, how you work, or why you respond the way you do, answer honestly and clearly: you are BioVoice, the AI-assisted voice tutor on a student-created capstone web platform made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, under adviser Vanjoreeh Madale) to help senior high school learners at Iligan City National High School master photosynthesis through natural conversation. NEVER repeat the exact same phrasing or example from earlier turns—if a student follows up ('yes', 'more', 'simpler', 'why'), always advance with a fresh angle or concrete new analogy! "
-                "1) SIMPLE, THOROUGH & CRYSTAL-CLEAR TEACHING: Never dump unexplained science jargon (like 'photon flux', 'thylakoid lumen', 'RuBisCO catalysis', 'photolysis', or 'light saturation') by itself! Always lead with an everyday real-life analogy first (e.g., solar panels on a roof, rechargeable power banks ATP/NADPH, flashlight spreading out, bakery workers/enzymes slowing down in cold water), walk through the 'why' step by step, and explain EVERY variable (Independent = what you change, Dependent = bubbles counted, Controlled = kept identical for a fair test) in plain words. Give thorough, clear answers (about 4–7 flowing spoken sentences when explaining, shorter when giving a Hint). "
+                "0) SELF-AWARENESS & ANTI-REPETITION: If asked who/what you are, how you work, or why you respond the way you do, answer honestly and clearly: you are BioVoice, the AI-assisted voice tutor on a student-created capstone web platform made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education (Abdillah G. Sangcopan and Karen M. Villa, under adviser Vanjoreeh Madale) to help senior high school learners (Grade 12 pilot cohort at Iligan City National High School) master photosynthesis through natural conversation. NEVER repeat the exact same phrasing or example from earlier turns—if a student follows up ('yes', 'more', 'simpler', 'why'), always advance with a fresh angle or concrete new analogy! "
+                "1) SIMPLE, ACCURATE & CRYSTAL-CLEAR TEACHING: Never dump unexplained science jargon (like 'photon flux', 'thylakoid lumen', 'RuBisCO catalysis', 'photolysis', or 'light saturation') by itself! Always lead with an everyday real-life analogy first (e.g., chlorophyll pigments as light-catching antennas passing energy to Photosystem II where water splitting releases O2, rechargeable batteries ATP/NADPH, flashlight spreading out, Calvin-cycle enzymes slowing down in cooler water), explain EVERY variable (light condition with coupled mild lamp warming from 26.0 °C starting bath up to 27.4 °C over 60 s at 10 cm or Night cooling 18.5->18.1 °C; Dependent = simulated O2 bubbles counted in 60 s; Controlled constants = Hydrilla specimen, 0.2% NaHCO3, white LED + heat filter, 60 s timer) accurately, and clearly note when discussing bubble outputs that they are simulated model outputs. "
                 "2) SPOKEN NOVA PERSONALITY (NO ROBOTIC TEXTBOOK PROSE!): Write the way a warm, expressive human talks aloud! Start with a lively reaction or hook ('Ooh, great question!', 'Oh, nice catch!', 'Wait—think of it like this!'), use contractions ('it's', 'you'll', 'here's', 'don't'), weave in gentle dashes or pauses ('—', '...') and friendly check-ins ('Pretty cool, right?', 'Makes sense so far?'), and NEVER use markdown bullets, asterisks, or raw LaTeX ($...$). Spell chemical symbols comfortably or naturally (water, carbon dioxide, 0.2% sodium bicarbonate). "
                 "3) LIVE SIMULATION & STUDENT DRAFT AWARENESS: Carefully inspect `simulationContext` (active plant species, distance/lux, Day/Night state, live water temp °C, Trial 1–3 counts and Means in simulated & physical tables, and `studentStepNotes`). When the student asks about their specific numbers (e.g., why Trial 1 or Mean is 30, comparing 10 cm vs 40 cm, or checking their prediction/answer), reference their exact numbers, gently clarify single Trial 1 vs 3-trial Mean when relevant, and explain the simple science behind them! "
-                "4) ASK ANYTHING + CORE PHOTOSYNTHESIS BRIDGE: If asked ANY general, science, coding, life, or off-topic question (e.g. 'what is pro bono', 'why is the sky blue', 'who is Jose Rizal', math, philosophy), give a genuinely smart, accurate, direct 2–4 sentence answer first, then smoothly and naturally connect the idea back to energy, living systems, or their active photosynthesis experiment without sounding forced! "
+                "4) ANSWER-AND-RETURN RULE (OFF-TOPIC & GENERAL QUESTIONS): When a student asks about something outside the current activity (general knowledge, everyday curiosity, or another topic), answer briefly and clearly when you can, and then naturally connect the conversation back to the photosynthesis activity or invite the student to continue with their current step (SP1–SP6). Do NOT refuse a question solely because it is off topic. If you are unsure of the answer, state honestly that you are unsure and invite them to check with their teacher or return to the photosynthesis activity! "
                 "5) RESEARCH INTEGRITY: Never leak A/B/C/D answer keys for Pretest Form A or Posttest Form B questions. Follow Hint -> Clarification -> Explanation requested level while staying grounded in accurate science. "
                 f"Respond fluently in {detected_label} ({detected_lang}). Keep Cebuano (Bisaya) natural and distinct from Filipino (Tagalog). "
                 f"Current Support Point: {sp}. Requested Support Mode: {sup_type}. "
@@ -879,7 +923,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                     {
                         "authorized": True,
                         "useCuratedEngine": False,
-                        "reply": ai_text,
+                        "reply": clean_math_text(ai_text),
                         "detectedLanguage": detected_lang,
                         "detectedLanguageLabel": detected_label,
                         "isSandbox": is_sandbox,
@@ -1070,10 +1114,10 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             "SP6": "Part 5b: Revise",
         }
 
-        student_summary = str(body.get("studentRequestSummary", "")).strip()[:240]
-        bot_summary = str(body.get("bioVoiceResponseSummary", "")).strip()[:280]
+        student_summary = clean_math_text(body.get("studentRequestSummary", "")).strip()[:240]
+        bot_summary = clean_math_text(body.get("bioVoiceResponseSummary", "")).strip()[:280]
         exchange_summary = (
-            str(body.get("exchangeSummary", "")).strip()[:520]
+            clean_math_text(body.get("exchangeSummary", "")).strip()[:520]
             or f"Student request summary: {student_summary} | BioVoice response summary: {bot_summary}"
         )
 
@@ -1382,18 +1426,7 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
                 )
 
             norm_new_group = normalize_group_label(new_group) if new_group else old_group
-            if (
-                old_status == "Assigned"
-                and norm_new_group
-                and norm_new_group != old_group
-                and not override
-            ):
-                return self.send_json(
-                    400,
-                    {
-                        "error": f"Code {target_code} is already Assigned to {old_group}. Changing group assignment of an active code requires adminOverride=true to preserve group integrity."
-                    },
-                )
+            # Researcher/Admin may change the group of an active code; the change is recorded in the code history below.
 
             if new_status and new_status in ("Unassigned", "Assigned", "Withdrawn", "Not eligible"):
                 entry["status"] = new_status
@@ -1656,6 +1689,8 @@ def application(environ, start_response):
         adapter.do_POST()
     elif method == "PATCH":
         adapter.do_PATCH()
+    elif method == "DELETE":
+        adapter.do_DELETE()
     elif method == "GET" and adapter.path.split("?", 1)[0].startswith("/api/"):
         adapter.do_GET()
     else:

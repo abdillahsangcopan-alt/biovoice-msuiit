@@ -1,11 +1,12 @@
 # BioVoice — Interactive Photosynthesis Simulation & AI Voice Learning Platform
 
-**Thesis Title:** *BIOVOICE: EMBEDDING AN AI-ASSISTED VOICE INTERACTION TOOL IN A BIOLOGY ACTIVITY WEBSITE TO ADDRESS PHOTOSYNTHESIS MISCONCEPTIONS AMONG SENIOR HIGH SCHOOL STUDENTS*  
+**Thesis Title:** *BREAKING PHOTOSYNTHESIS MISCONCEPTIONS WITH BIOVOICE: A VIRTUAL SIMULATION WEBSITE EMBEDDED WITH AN AI LEARNING COMPANION FOR SENIOR HIGH SCHOOL LEARNERS*  
 **Researchers:** Abdillah G. Sangcopan & Karen M. Villa  
 **Thesis Adviser:** Prof. Vanjoreeh Madale  
 **Attribution:** Made by MSU–IIT students under BSEd Biology, Department of Science and Mathematics Education, College of Education  
-**Research Site:** Iligan City National High School, Iligan City, Philippines (Senior High School Learners, SY 2026–2027)
-**Study Scope (Website):** Two-group platform access supporting both Intervention Group (Simulation + BioVoice AI Voice Companion) and Comparison Group (Simulation + Teacher-Led Investigation)
+**Partner Research Site & Thesis Pilot Cohort:** Iligan City National High School, Iligan City, Philippines (One intact Grade 12 class who completed Biology 1, `N = 40–60`, SY 2026–2027; curriculum version—2016 K to 12 *General Biology 1* vs. DM 048, s. 2025 pilot continuation under DM 012, s. 2026—flagged for school verification)  
+**Simulation Model Scope (`photosynthesisModel.js`):** Coupled light–temperature mathematical model (`26.0 °C` daytime start warming up to `27.4 °C` over 60 s at `10 cm`; `26.0 °C` Dark Control; `18.5 → 18.1 °C` Night cooling; `0.2% NaHCO₃` constant buffer) generating **simulated** bubble outputs rather than empirical measurements.  
+**Platform Capacity vs. Thesis Pilot Design:** The website provisions a 200-code capacity pool (`BV-001`–`BV-200`) and optional **Comparison Group** UI controls (Simulation + Teacher-Led Investigation) for classroom scalability, whereas the undergraduate thesis investigates a **single intact Intervention pilot class (`O₁–X–O₂`, assigned from `BV-001`–`BV-060`)**. Logged interaction summaries use **coded (pseudonymous)** participant IDs without storing raw speech-recognition audio recordings.
 
 ---
 
