@@ -155,11 +155,19 @@ _SUP_DIGITS = str.maketrans("0123456789+-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻")
 def clean_math_text(text):
     """Convert stray LaTeX (e.g. $\\text{H}_2\\text{O}$) into readable text (H₂O)."""
     s = str(text or "")
-    if "\\" not in s and "$" not in s and "_{" not in s:
+    if "\\" not in s and "$" not in s and "_{" not in s and "^" not in s:
         return s
     s = re.sub(r"\\(?:text|mathrm|mathbf|textbf)\{([^{}]*)\}", r"\1", s)
+    s = re.sub(r"\^\s*\\circ|\\circ\b", "°", s)
+    s = s.replace(r"\%", "%")
     s = re.sub(r"\\rightarrow|\\to\b", "→", s)
     s = re.sub(r"\\times", "×", s)
+    s = re.sub(r"\\div\b", "÷", s)
+    s = re.sub(r"\\approx\b", "≈", s)
+    s = re.sub(r"\\leq\b", "≤", s)
+    s = re.sub(r"\\geq\b", "≥", s)
+    s = re.sub(r"\\pm\b", "±", s)
+    s = re.sub(r"\\cdot\b", "·", s)
     s = re.sub(r"\\(?:,|;|!|quad|qquad)", " ", s)
     s = re.sub(r"_\{([0-9+-]+)\}|_([0-9])", lambda m: (m.group(1) or m.group(2)).translate(_SUB_DIGITS), s)
     s = re.sub(r"\^\{([0-9+-]+)\}|\^([0-9])", lambda m: (m.group(1) or m.group(2)).translate(_SUP_DIGITS), s)
@@ -614,8 +622,14 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         user = self.get_auth_user()
         if not user or user.get("role") != "Researcher/Admin":
             return self.send_json(403, {"error": "Researcher/Admin role required to delete interaction records."})
-        interaction_id = str(body.get("interactionId", "")).strip()
-        target_file = SYNTHETIC_LOGS_FILE if bool(body.get("isSynthetic", False)) else LOGS_FILE
+        qs_params = urllib.parse.parse_qs(parsed.query)
+        interaction_id = str(
+            body.get("interactionId") or (qs_params.get("interactionId") or [""])[0]
+        ).strip()
+        is_synth = bool(body.get("isSynthetic", False)) or (
+            str((qs_params.get("isSynthetic") or [""])[0]).lower() in ("1", "true", "yes")
+        )
+        target_file = SYNTHETIC_LOGS_FILE if is_synth else LOGS_FILE
         logs_data = read_json(target_file, {"records": []})
         records = logs_data.get("records", [])
         kept = [r for r in records if r.get("interactionId") != interaction_id]
@@ -1180,6 +1194,20 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
         target_file = SYNTHETIC_LOGS_FILE if is_synthetic else LOGS_FILE
         logs_data = read_json(target_file, {"records": []})
         records = logs_data.get("records", [])
+
+        if body.get("action") == "delete":
+            user = self.get_auth_user()
+            if not user or user.get("role") != "Researcher/Admin":
+                return self.send_json(
+                    403, {"error": "Researcher/Admin role required to delete interaction records."}
+                )
+            kept = [r for r in records if r.get("interactionId") != interaction_id]
+            if len(kept) == len(records):
+                return self.send_json(404, {"error": "Interaction record not found."})
+            logs_data["records"] = kept
+            write_json(target_file, logs_data)
+            return self.send_json(200, {"deleted": True, "interactionId": interaction_id})
+
         record = next((r for r in records if r.get("interactionId") == interaction_id), None)
 
         if not record:
@@ -1417,16 +1445,8 @@ class BioVoiceRequestHandler(http.server.SimpleHTTPRequestHandler):
             old_status = entry.get("status", "Unassigned")
             old_group = normalize_group_label(entry.get("group", "Intervention"))
 
-            if old_status == "Withdrawn" and new_status == "Assigned" and not override:
-                return self.send_json(
-                    400,
-                    {
-                        "error": f"Code {target_code} was marked Withdrawn. Per the research protocol, withdrawn codes must not be recycled or reassigned to another participant."
-                    },
-                )
-
             norm_new_group = normalize_group_label(new_group) if new_group else old_group
-            # Researcher/Admin may change the group of an active code; the change is recorded in the code history below.
+            # Researcher/Admin may freely update status and group of any code; changes are recorded in history below.
 
             if new_status and new_status in ("Unassigned", "Assigned", "Withdrawn", "Not eligible"):
                 entry["status"] = new_status

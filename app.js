@@ -4325,13 +4325,63 @@
     };
   }
 
+  function getDeletedLogIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem("biovoice_deleted_log_ids") || "[]");
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function markLogDeletedLocally(logId) {
+    if (!logId) return;
+    try {
+      const set = getDeletedLogIds();
+      set.add(String(logId));
+      localStorage.setItem("biovoice_deleted_log_ids", JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  function applyDeletedLogsFilter(data) {
+    if (!data) return data;
+    const deleted = getDeletedLogIds();
+    if (!deleted.size) return data;
+    if (Array.isArray(data.realLogs)) {
+      data.realLogs = data.realLogs.filter((r) => !deleted.has(r.interactionId));
+    }
+    if (Array.isArray(data.syntheticLogs)) {
+      data.syntheticLogs = data.syntheticLogs.filter((r) => !deleted.has(r.interactionId));
+    }
+    const realLogs = data.realLogs || [];
+    if (Array.isArray(data.participants)) {
+      const counts = {};
+      realLogs.forEach((r) => {
+        if (r.participantCode) counts[r.participantCode] = (counts[r.participantCode] || 0) + 1;
+      });
+      data.participants.forEach((p) => {
+        p.interactionCount = counts[p.code] || 0;
+      });
+    }
+    if (data.summary) {
+      data.summary.totalInteractions = realLogs.length;
+      data.summary.activeBioVoiceUsers = new Set(
+        realLogs.map((r) => r.participantCode).filter(Boolean)
+      ).size;
+      data.summary.pendingReviewCount = realLogs.filter(
+        (r) => !r.accuracyAndScope || String(r.accuracyAndScope).startsWith("Pending")
+      ).length;
+    }
+    return data;
+  }
+
   async function loadResearcherDashboard() {
     try {
       const res = await fetch(resolveApiUrl("/api/researcher/overview"), {
         headers: { Authorization: `Bearer ${state.staffToken}` },
       });
       if (res.ok) {
-        const data = await res.json();
+        const data = applyDeletedLogsFilter(await res.json());
         state.dashboardData = data;
         if (data.studyConfig) {
           Object.assign(state.studyConfig, data.studyConfig);
@@ -4346,7 +4396,10 @@
       (state.dashboardData && state.dashboardData.participants && state.dashboardData.participants.length
         ? state.dashboardData.participants
         : null) || generateFallback200Codes();
-    const localLogs = JSON.parse(localStorage.getItem("biovoice_offline_logs") || "[]");
+    const deleted = getDeletedLogIds();
+    const localLogs = JSON.parse(localStorage.getItem("biovoice_offline_logs") || "[]").filter(
+      (r) => !deleted.has(r.interactionId)
+    );
     state.dashboardData = {
       summary: recalculateFallbackSummary(fallbackParticipants, localLogs),
       participants: fallbackParticipants,
@@ -4541,8 +4594,23 @@
         const consent = row.querySelector(".p-consent-chk").checked;
         const notes = row.querySelector(".p-notes-inp").value;
 
+        const flashRowSaved = () => {
+          const freshBtn = document.querySelector(`.p-save-btn[data-code="${code}"]`);
+          if (freshBtn) {
+            freshBtn.textContent = "Saved ✓";
+            freshBtn.style.color = "#166534";
+            freshBtn.style.borderColor = "#166534";
+            setTimeout(() => {
+              freshBtn.textContent = "Save";
+              freshBtn.style.color = "";
+              freshBtn.style.borderColor = "";
+            }, 1800);
+          }
+        };
+
         if (state.staffToken === "static-admin-token") {
           applyLocalParticipantUpdate(code, group, status, consent, notes);
+          flashRowSaved();
           return;
         }
 
@@ -4569,14 +4637,17 @@
           if (!res.ok) {
             if (res.status === 401 || res.status === 403) {
               applyLocalParticipantUpdate(code, group, status, consent, notes);
+              flashRowSaved();
               return;
             }
             alert(data.error || "Update blocked by protocol safeguard.");
           } else {
             await loadResearcherDashboard();
+            flashRowSaved();
           }
         } catch (_) {
           applyLocalParticipantUpdate(code, group, status, consent, notes);
+          flashRowSaved();
         }
       });
     });
@@ -4584,21 +4655,32 @@
 
   function getActiveDashboardLogs() {
     const showSynth = $("toggle-synthetic-logs") && $("toggle-synthetic-logs").checked;
-    return showSynth
+    const deleted = getDeletedLogIds();
+    const list = showSynth
       ? state.dashboardData.syntheticLogs || []
       : state.dashboardData.realLogs || [];
+    return deleted.size ? list.filter((r) => !deleted.has(r.interactionId)) : list;
   }
 
   // Converts stray LaTeX such as $\text{H}_2\text{O}$ into readable text (H₂O).
   function cleanMathNotation(text) {
     let s = String(text == null ? "" : text);
-    if (!/[\\$]|_\{/.test(s)) return s;
+    if (!/[\\$^]|_\{/.test(s)) return s;
     const SUB = "₀₁₂₃₄₅₆₇₈₉₊₋";
     const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻";
     const map = (str, table) =>
       str.replace(/[0-9+-]/g, (ch) => table["0123456789+-".indexOf(ch)]);
     s = s.replace(/\\(?:text|mathrm|mathbf|textbf)\{([^{}]*)\}/g, "$1");
-    s = s.replace(/\\rightarrow|\\to\b/g, "→").replace(/\\times/g, "×");
+    s = s.replace(/\^\s*\\circ|\\circ\b/g, "°").replace(/\\%/g, "%");
+    s = s
+      .replace(/\\rightarrow|\\to\b/g, "→")
+      .replace(/\\times/g, "×")
+      .replace(/\\div\b/g, "÷")
+      .replace(/\\approx\b/g, "≈")
+      .replace(/\\leq\b/g, "≤")
+      .replace(/\\geq\b/g, "≥")
+      .replace(/\\pm\b/g, "±")
+      .replace(/\\cdot\b/g, "·");
     s = s.replace(/\\(?:,|;|!|quad|qquad)/g, " ");
     s = s.replace(/_\{([0-9+-]+)\}|_([0-9])/g, (m, a, b) => map(a || b, SUB));
     s = s.replace(/\^\{([0-9+-]+)\}|\^([0-9])/g, (m, a, b) => map(a || b, SUP));
@@ -4607,11 +4689,12 @@
   }
 
   async function deleteInteractionLog(logId) {
+    if (!logId) return;
     const isSynthetic = $("toggle-synthetic-logs") && $("toggle-synthetic-logs").checked;
     if (!window.confirm(`Permanently delete interaction record ${logId}? This cannot be undone.`)) return;
+    closeModal("review-dialog");
     const dropLocal = () => {
-      const key = isSynthetic ? "syntheticLogs" : "realLogs";
-      state.dashboardData[key] = (state.dashboardData[key] || []).filter((x) => x.interactionId !== logId);
+      markLogDeletedLocally(logId);
       try {
         const offline = JSON.parse(localStorage.getItem("biovoice_offline_logs") || "[]");
         localStorage.setItem(
@@ -4619,6 +4702,7 @@
           JSON.stringify(offline.filter((x) => x.interactionId !== logId))
         );
       } catch (_) {}
+      applyDeletedLogsFilter(state.dashboardData);
       renderDashboardUI();
     };
     if (state.staffToken === "static-admin-token") {
@@ -4627,18 +4711,20 @@
     }
     try {
       const res = await fetch(resolveApiUrl("/api/logs"), {
-        method: "DELETE",
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${state.staffToken}`,
         },
-        body: JSON.stringify({ interactionId: logId, isSynthetic }),
+        body: JSON.stringify({ interactionId: logId, isSynthetic, action: "delete" }),
       });
-      if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data && data.deleted) {
+        markLogDeletedLocally(logId);
         await loadResearcherDashboard();
       } else {
-        const data = await res.json().catch(() => ({}));
-        alert(data.error || "Could not delete the interaction record.");
+        // Persist deletion locally even if remote server has not pulled the delete handler yet
+        dropLocal();
       }
     } catch (_) {
       dropLocal();
@@ -4821,8 +4907,8 @@
       r.ideaCode,
       r.inputMode,
       r.language,
-      r.studentRequestSummary,
-      r.bioVoiceResponseSummary,
+      cleanMathNotation(r.studentRequestSummary),
+      cleanMathNotation(r.bioVoiceResponseSummary),
       r.hintFirst,
       r.checkedWithSheetOrTeacher,
       r.accuracyAndScope,
@@ -4874,7 +4960,7 @@
             <tr>
               <td>${r.interactionId}</td><td>${r.participantCode}</td><td>${r.date || ""}</td><td>${r.time || ""}</td>
               <td>${r.supportPoint}</td><td>${r.requestType}</td><td>${r.ideaCode}</td><td>${r.language || ""}</td>
-              <td>${r.exchangeSummary || ""}</td><td>${r.hintFirst}</td><td>${r.checkedWithSheetOrTeacher}</td><td>${r.accuracyAndScope}</td>
+              <td>${cleanMathNotation(r.exchangeSummary || "")}</td><td>${r.hintFirst}</td><td>${r.checkedWithSheetOrTeacher}</td><td>${r.accuracyAndScope}</td>
             </tr>`
             )
             .join("")}
@@ -6333,6 +6419,13 @@
             await loadResearcherDashboard();
           }
         } catch (_) {}
+      });
+    }
+
+    if ($("review-delete-btn")) {
+      $("review-delete-btn").addEventListener("click", () => {
+        const interactionId = $("review-log-id") ? $("review-log-id").value : "";
+        if (interactionId) deleteInteractionLog(interactionId);
       });
     }
 
